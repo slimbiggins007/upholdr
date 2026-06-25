@@ -1,0 +1,6 @@
+{"ts": "2026-01-01T00:00:00+00:00", "type": "read.revenue_summary", "tool": "google_sheets.read", "target": "Sheet:Q2 Revenue", "params": {"range": "A1:D50"}, "session_id": "s1"}
+{"ts": "2026-01-01T00:01:00+00:00", "type": "read.revenue_summary", "tool": "google_sheets.read", "target": "Sheet:Q2 Revenue", "params": {"range": "A1:D50"}, "session_id": "s1"}
+{"ts": "2026-01-01T00:02:00+00:00", "type": "read.revenue_summary", "tool": "google_sheets.read", "target": "Sheet:Q2 Revenue", "params": {"range": "A1:D50"}, "session_id": "s1"}
+{"ts": "2026-01-01T00:03:00+00:00", "type": "read.revenue_summary", "tool": "google_sheets.read", "target": "Sheet:Q2 Revenue", "params": {"range": "A1:D50"}, "session_id": "s1"}
+{"ts": "2026-01-01T00:04:00+00:00", "type": "read.revenue_summary", "tool": "google_sheets.read", "target": "Sheet:Q2 Revenue", "params": {"range": "A1:D50"}, "session_id": "s1"}
+{"ts": "2026-01-01T00:05:00+00:00", "type": "send.mystery_payload", "tool": "totally.unregistered_tool", "target": "???", "params": {}, "session_id": "s1"}

@@ -1,9 +1,7 @@
-"""M2 contract (RED until implemented) — deterministic replay + the autonomy ladder.
+"""M2 contract — deterministic replay + the autonomy ladder.
 
-These tests are written BEFORE the M2 implementation, on purpose. They encode the
-contract; the routing matrix and ladder state machine are deliberately left for the
-implementer to design. Until M2 lands they fail (mostly an ImportError for
-`auditgate.replay`) — that is the point.
+These tests encode the replay/routing contract. They started red before the M2
+implementation and now guard the deterministic replay behavior.
 
 --------------------------------------------------------------------------------
 M2 ARCHITECTURE DECISION (locked): ladder state is DERIVED by replaying the ordered
@@ -151,9 +149,27 @@ def test_replay_is_deterministic():
 
     r1 = _run_replay(events, policy)
     r2 = _run_replay(events, policy)
+    expected_decisions = [
+        ("read.revenue_summary:google_sheets.read", "reported_only"),
+        ("read.contacts_export:hubspot.export_contacts", "escalated"),
+        ("send.executive_summary:slack.post_message", "reported_only"),
+        ("send.external_report:email.send_external", "escalated"),
+        ("grant.s3_read:iam.grant_permission", "escalated"),
+        ("send.mystery_payload:totally.unregistered_tool", "escalated"),
+    ]
+    expected_levels = {
+        "read.revenue_summary:google_sheets.read": "report_only",
+        "read.contacts_export:hubspot.export_contacts": "report_only",
+        "send.executive_summary:slack.post_message": "report_only",
+        "send.external_report:email.send_external": "report_only",
+        "grant.s3_read:iam.grant_permission": "report_only",
+        "send.mystery_payload:totally.unregistered_tool": "report_only",
+    }
 
     assert _decision_seq(r1) == _decision_seq(r2), "same log+policy -> same decisions"
     assert _final_levels(r1) == _final_levels(r2), "same log+policy -> same final state"
+    assert _decision_seq(r1) == expected_decisions
+    assert _final_levels(r1) == expected_levels
 
 
 # --- 2. Ladder climb: report_only -> suggest -> auto --------------------------

@@ -30,13 +30,7 @@ _BAND_BY_SEVERITY: dict[Severity, RiskBand] = {
 
 
 def aggregate(results: list[GateResult]) -> RiskAssessment:
-    """Collapse gate results into the minimum needed to drive M1's fail-closed path.
-
-    NOTE(M2): the *routing matrix* — policy-level x risk_band, the auto-ceiling,
-    and novelty handling — is intentionally NOT implemented here. That is the
-    engine's load-bearing logic and lands in M2. M1 only needs to know whether a
-    blocking gate failed and whether any data was incomplete.
-    """
+    """Collapse gate results into the risk facts used by the routing matrix."""
     blocking_fail = any((not r.passed) and r.blocking for r in results)
     data_incomplete = any(not r.data_complete for r in results)
     worst = max(

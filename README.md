@@ -27,16 +27,20 @@ tamper-evident sealing lands in M4.
 - **vs human-in-the-loop libraries** — those ask forever; AuditGate's point is to
   ask *less* over time, with receipts to justify it.
 
-## Status: M1 (skeleton + minimal loop)
+## Status: M2 (deterministic replay + ladder)
 
-This repo currently implements the M1 end-to-end slice only:
+This repo implements the M1 end-to-end slice:
 
     Action  ->  Gate(s)  ->  Decision  ->  SQLite ledger row
 
-Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)): the
-routing matrix & promotion/demotion ladder (M2), deterministic replay (M2),
-hash-chain ledger sealing + `verify` (M4), the full access/data gate-pack and the
-`agentic_bi` recipe (M5), the MCP proxy (M8).
+M2 adds deterministic replay and a derived per-category ladder:
+
+    ordered action log + policy config  ->  decisions + final category state
+
+Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)):
+override workflows and harder fail-closed paths (M3), hash-chain ledger sealing +
+`verify` (M4), the full access/data gate-pack and the `agentic_bi` recipe (M5),
+the operator report (M6), and the MCP proxy (M8).
 
 ## Quickstart
 
@@ -50,12 +54,18 @@ auditgate evaluate \
   --policy examples/policies/access_data.policy.yaml \
   --db ./auditgate.db
 
+# Replay a log deterministically and watch one category climb the ladder:
+auditgate replay \
+  examples/ladder_actions.jsonl \
+  --policy examples/policies/tiny_ladder.policy.yaml
+
 pytest -q
 ```
 
 A known tool resolves to `reported_only` (a new category starts at the bottom of
 the ladder). An **unknown tool fails closed** to `escalated`. Every evaluation is
-written to the SQLite ledger.
+written to the SQLite ledger through `auditgate evaluate`; `auditgate replay`
+derives ladder state in memory from the ordered log and policy.
 
 ## The tool descriptor registry
 

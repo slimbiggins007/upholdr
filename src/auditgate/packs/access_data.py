@@ -1,6 +1,6 @@
 """Access/data gate-pack — M1 slice.
 
-M1 ships ONE gate: it resolves the action's tool against the policy registry,
+M1/M2 ship ONE gate: it resolves the action's tool against the policy registry,
 **fails closed on unknown tools**, and surfaces the tool's declared sensitivity.
 The fuller pack (reversibility, exposure, novelty, blast-radius, data-confidence)
 is M5.
@@ -16,7 +16,7 @@ from auditgate.gate import Axis, Gate, GateResult
 class ToolRegistryGate(Gate):
     """Resolve the action's tool descriptor; fail closed if the tool is unknown.
 
-    This is the cheap, clean wiring of "unknown tool -> fail closed" for M1.
+    This is the cheap, clean wiring of "unknown tool -> fail closed" for M1/M2.
     Known tools pass at their declared ``default_risk``; the declared
     direction/surface/data_class ride along in the reason so the ledger row
     explains *why*, and so the richer M5 gates can consume them.
@@ -57,5 +57,5 @@ class ToolRegistryGate(Gate):
 
 
 def default_gates() -> list[Gate]:
-    """The gates AuditGate runs by default in M1."""
+    """The gates AuditGate runs by default before the full M5 pack."""
     return [ToolRegistryGate()]

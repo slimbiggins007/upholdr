@@ -1,0 +1,16 @@
+# Tiny thresholds for the M2 ladder demo. Production policies should use larger
+# thresholds and more than one distinct session.
+
+tools:
+  google_sheets.read:
+    direction: read
+    surface: internal
+    data_class: internal_metrics
+    default_risk: low
+
+ladder:
+  promote_to_suggest_after: 2
+  promote_to_auto_after: 4
+  min_distinct_sessions: 1
+  require_zero_overrides: true
+  demote_on_override: true

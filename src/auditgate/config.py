@@ -48,22 +48,82 @@ UNKNOWN_TOOL = ToolDescriptor(
 )
 
 
+@dataclass(frozen=True)
+class LadderConfig:
+    """Promotion/demotion thresholds for derived category state.
+
+    M2 derives ladder state by replaying the ordered action log. These values are
+    read from ``policy.raw["ladder"]`` when present, with conservative defaults
+    for zero-config use.
+    """
+
+    promote_to_suggest_after: int = 10
+    promote_to_auto_after: int = 25
+    min_distinct_sessions: int = 3
+    require_zero_overrides: bool = True
+    demote_on_override: bool = True
+
+
 @dataclass
 class Policy:
     """A loaded policy: the tool registry plus raw config kept for later milestones."""
 
     tools: dict[str, ToolDescriptor] = field(default_factory=dict)
-    # Promotion/demotion thresholds, etc. Parsed but unused until M2.
+    # Raw config keeps ladder thresholds for M2 and leaves room for later policy sections.
     raw: dict[str, Any] = field(default_factory=dict)
 
     def descriptor_for(self, tool: str | None) -> ToolDescriptor | None:
         """Return the descriptor for ``tool``, or ``None`` if it is unregistered.
 
-        ``None`` is the signal for "unknown tool" — callers fail closed (M1).
+        ``None`` is the signal for "unknown tool" — callers fail closed.
         """
         if tool is None:
             return None
         return self.tools.get(tool)
+
+    def ladder(self) -> LadderConfig:
+        raw_ladder = self.raw.get("ladder") or {}
+        if not isinstance(raw_ladder, dict):
+            return LadderConfig()
+        defaults = LadderConfig()
+        return LadderConfig(
+            promote_to_suggest_after=_as_int(
+                raw_ladder.get("promote_to_suggest_after"),
+                defaults.promote_to_suggest_after,
+            ),
+            promote_to_auto_after=_as_int(
+                raw_ladder.get("promote_to_auto_after"),
+                defaults.promote_to_auto_after,
+            ),
+            min_distinct_sessions=_as_int(
+                raw_ladder.get("min_distinct_sessions"),
+                defaults.min_distinct_sessions,
+            ),
+            require_zero_overrides=_as_bool(
+                raw_ladder.get("require_zero_overrides"),
+                defaults.require_zero_overrides,
+            ),
+            demote_on_override=_as_bool(
+                raw_ladder.get("demote_on_override"),
+                defaults.demote_on_override,
+            ),
+        )
+
+
+def _as_int(value: Any, default: int) -> int:
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return default
+    return max(parsed, 0)
+
+
+def _as_bool(value: Any, default: bool) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return default
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
 def load_policy(path: str | Path | None) -> Policy:

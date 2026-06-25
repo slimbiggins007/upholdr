@@ -1,4 +1,4 @@
-# AuditGate policy — access/data pack (M1 slice).
+# AuditGate policy — access/data pack (M1/M2 slice).
 #
 # AuditGate governs tool calls; it never connects to SaaS systems.
 # The `tools:` registry is DECLARATIVE metadata only — AuditGate reads it to judge
@@ -38,7 +38,10 @@ tools:
     data_class: access_control
     default_risk: high
 
-# --- Promotion / demotion ladder (M2 — parsed but NOT yet read by the engine) -
+# --- Promotion / demotion ladder ---------------------------------------------
+# M2 reads these thresholds during deterministic replay. The single-action
+# `auditgate evaluate` path still routes at the report_only floor because it has
+# no event history to derive from.
 # ladder:
 #   promote_to_suggest_after: 10
 #   promote_to_auto_after: 25

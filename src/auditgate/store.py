@@ -49,8 +49,9 @@ CREATE TABLE IF NOT EXISTS gate_results (
 
 
 def _utcnow_iso() -> str:
-    # M1 stamps wall-clock at append. NOTE(M2): deterministic replay must take the
-    # timestamp from the event record instead, so replay reproduces state exactly.
+    # Single-shot ledger appends stamp wall-clock. Deterministic replay does not
+    # use Store; it takes timestamps from event records so replay reproduces state
+    # exactly.
     return datetime.now(timezone.utc).isoformat()
 
 

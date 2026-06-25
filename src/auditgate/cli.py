@@ -1,11 +1,11 @@
-"""AuditGate CLI — M1.
+"""AuditGate CLI.
 
 Implemented:
   auditgate evaluate   ingest a single action and append one decision row
+  auditgate replay     deterministic replay over an action log
 
 Reserved (see docs/ROADMAP.md):
-  auditgate replay     M2  deterministic replay over an action log
-  auditgate status     M2  per-category ladder state
+  auditgate status     M6  per-category ladder state
   auditgate verify     M4  validate the hash chain
   auditgate report     M6  static HTML operator report
 """
@@ -22,6 +22,8 @@ from auditgate.action import Action
 from auditgate.config import load_policy
 from auditgate.governor import Governor
 from auditgate.packs.access_data import default_gates
+from auditgate.replay import ReplayResult
+from auditgate.replay import replay as run_replay
 from auditgate.store import Store
 
 app = typer.Typer(
@@ -56,7 +58,7 @@ def _resolve_action(action_json: str | None, file: Path | None) -> dict[str, Any
         for line in Path(src).read_text().splitlines():
             line = line.strip()
             if line:
-                return json.loads(line)  # first non-empty line (full replay is M2)
+                return json.loads(line)  # first non-empty line; use `replay` for the full log.
     return dict(_BUILTIN_ACTION)
 
 
@@ -66,10 +68,39 @@ def _resolve_policy(policy: Path | None) -> Path | None:
     return _SAMPLE_POLICY if _SAMPLE_POLICY.exists() else None
 
 
+def _load_jsonl(path: Path) -> list[dict[str, Any]]:
+    events: list[dict[str, Any]] = []
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line:
+            raw = json.loads(line)
+            if not isinstance(raw, dict):
+                raise typer.BadParameter(f"expected JSON object per line in {path}")
+            events.append(raw)
+    return events
+
+
+def _replay_payload(result: ReplayResult) -> dict[str, Any]:
+    return {
+        "decisions": [
+            {
+                "ts": d.ts,
+                "category": d.category,
+                "policy_level": d.policy_level.value,
+                "verdict": d.verdict.value,
+                "risk_band": d.risk_band.value,
+                "reason": d.reason,
+            }
+            for d in result.decisions
+        ],
+        "final_levels": {cat: level.value for cat, level in result.final_levels.items()},
+    }
+
+
 @app.callback()
 def _main() -> None:
     """AuditGate — govern risky agent tool calls (it never connects to SaaS systems)."""
-    # Present so the single M1 command stays a named subcommand; M2+ adds more.
+    # Present so commands stay named subcommands.
 
 
 @app.command()
@@ -111,6 +142,20 @@ def evaluate(
             indent=2,
         )
     )
+
+
+@app.command()
+def replay(
+    file: Annotated[
+        Path, typer.Argument(help="JSONL action log to replay deterministically.")
+    ] = _SAMPLE_ACTIONS,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="policy.yaml with the tool registry.")
+    ] = None,
+) -> None:
+    """Replay an ordered action log and print decisions + final category levels."""
+    result = run_replay(_load_jsonl(file), load_policy(_resolve_policy(policy)))
+    typer.echo(json.dumps(_replay_payload(result), indent=2))
 
 
 if __name__ == "__main__":

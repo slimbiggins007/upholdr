@@ -6,12 +6,11 @@ something you can run and test.
 - [x] **M1 — skeleton + minimal loop.** `Action -> Gate(s) -> Decision -> SQLite row`.
       One gate (tool registry; fails closed on unknown tool), one CLI path
       (`auditgate evaluate`), one acceptance test.
-- [ ] **M2 — routing matrix + promotion ladder + deterministic replay.**
+- [x] **M2 — routing matrix + promotion ladder + deterministic replay.**
       `report_only -> suggest -> auto`, earned per category; demotion on override;
       `policy.yaml` thresholds wired; novel/high-risk escalates even inside `auto`;
       `auditgate replay <jsonl>` reproduces state exactly (pure function of the
       ordered event log + policy config — no wall-clock / RNG / dict-order).
-      *Load-bearing — owned deliberately.*
 - [ ] **M3 — overrides + demotion + fail-closed paths hardened.**
 - [ ] **M4 — tamper-evident ledger.** Hash chain + append-only triggers +
       `auditgate verify`. Finalize `docs/threat-model.md` first.

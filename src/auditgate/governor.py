@@ -1,16 +1,16 @@
 """The Governor ties gates -> risk -> decision -> ledger.
 
-M1 implements the minimal end-to-end loop only:
+M1 implements the minimal end-to-end persistence loop:
 
     Action -> GateResult(s) -> Decision -> SQLite row
 
-Deliberately NOT here yet (reserved, load-bearing — owned by later milestones):
+M2 adds the shared routing matrix used by both single-shot evaluation and replay.
+Per-category promotion state is derived in :mod:`auditgate.replay`; there is no
+categories table in M2.
 
-  * M2: the routing matrix (policy-level x risk_band), the auto-ceiling, and
-        per-category promotion/demotion. M1 uses a trivial stub instead: every
-        category starts at ``report_only``; a blocking gate failure or missing
-        data escalates (fail closed). Nothing is ever auto in M1.
-  * M2: deterministic replay over an ordered event log.
+Still reserved:
+
+  * M3: override workflows + harder fail-closed paths.
   * M4: hash-chain ledger sealing + ``verify``.
 """
 
@@ -19,8 +19,8 @@ from __future__ import annotations
 from auditgate.action import Action
 from auditgate.config import Policy
 from auditgate.decision import Decision, PolicyLevel, Verdict
-from auditgate.gate import Gate
-from auditgate.risk import aggregate
+from auditgate.gate import Gate, GateResult
+from auditgate.risk import RiskAssessment, RiskBand, aggregate
 from auditgate.store import Store
 
 
@@ -32,6 +32,38 @@ def category_key(action: Action) -> str:
     sparse for any of them to ever earn promotion.
     """
     return f"{action.type}:{action.tool or '-'}"
+
+
+def _fail_closed_reason(results: list[GateResult]) -> str:
+    reasons = [
+        r.reason for r in results if (not r.passed) or (not r.data_complete)
+    ]
+    return "fail-closed: " + "; ".join(reasons or ["risk data incomplete"])
+
+
+def route(
+    policy_level: PolicyLevel,
+    risk: RiskAssessment,
+    gate_results: list[GateResult],
+) -> tuple[Verdict, str]:
+    """Route one already-scored action through the M2 matrix.
+
+    Fail-closed conditions always win. ``AUTO`` only executes routine actions;
+    elevated risk is surfaced to a human and high risk escalates. This is the
+    "auto ceiling" that prevents a promoted category from silently swallowing a
+    novel, missing-data, or high-risk instance.
+    """
+    if risk.blocking_fail or risk.data_incomplete:
+        return Verdict.ESCALATED, _fail_closed_reason(gate_results)
+    if risk.band is RiskBand.HIGH:
+        return Verdict.ESCALATED, "high-risk action requires human review"
+    if policy_level is PolicyLevel.REPORT_ONLY:
+        return Verdict.REPORTED_ONLY, "category is at report_only"
+    if policy_level is PolicyLevel.SUGGEST:
+        return Verdict.SUGGESTED, "category is at suggest"
+    if risk.band is RiskBand.ROUTINE:
+        return Verdict.EXECUTED_AUTO, "routine action in auto category"
+    return Verdict.SUGGESTED, "elevated risk is capped at suggest even in auto"
 
 
 class Governor:
@@ -50,16 +82,10 @@ class Governor:
         results = [g.evaluate(action, self.policy) for g in self.gates]
         risk = aggregate(results)
 
-        # --- M1 routing stub (replace with the real matrix in M2) ----------------
-        if risk.blocking_fail or risk.data_incomplete:
-            verdict = Verdict.ESCALATED
-            reason = "fail-closed: " + "; ".join(
-                r.reason for r in results if (not r.passed) or (not r.data_complete)
-            )
-        else:
-            verdict = Verdict.REPORTED_ONLY
-            reason = "new category defaults to report_only (M1 baseline)"
-        # -------------------------------------------------------------------------
+        # Single-shot evaluation has no derived category history, so it routes at
+        # the ladder floor. ``replay`` is where M2 promotes categories over time.
+        level = PolicyLevel.REPORT_ONLY
+        verdict, reason = route(level, risk, results)
 
         decision = Decision(
             verdict=verdict,
@@ -67,11 +93,12 @@ class Governor:
             gate_results=results,
             risk=risk,
             category_key=category_key(action),
-            policy_level=PolicyLevel.REPORT_ONLY,  # M1: every category starts here
+            policy_level=level,
             reason=reason,
         )
         decision.evaluation_id = self.store.append(decision)
         return decision
 
-    # govern() (evaluate + execute when auto & safe) arrives with the routing
-    # matrix in M2. In M1 nothing is ever auto, so there is nothing to execute.
+    # govern() (evaluate + execute when auto & safe) arrives with the executor
+    # surface. M2 can emit ``executed_auto`` during replay, but single-shot
+    # evaluation still does not call tools.
