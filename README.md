@@ -27,7 +27,7 @@ sealed by a tamper-evident hash chain.
 - **vs human-in-the-loop libraries** — those ask forever; AuditGate's point is to
   ask *less* over time, with receipts to justify it.
 
-## Status: M7 (refunds generality proof)
+## Status: M8 (MCP proxy)
 
 This repo implements the M1 end-to-end slice:
 
@@ -49,10 +49,13 @@ blast-radius, and evidence-layer novelty). M6 adds the operator surface:
 `auditgate status`, `auditgate categories`, and a static HTML report that renders
 the same replay-derived ladder state plus ledger verification status. M7 adds
 policy-declared gate-pack selection and a `refunds` pack that scores refund amount,
-proving the engine is not tied to the access/data domain.
+proving the engine is not tied to the access/data domain. M8 adds the live
+governance bridge (`Governor.govern(...)`) and an SDK-free MCP proxy core that
+maps tool calls to AuditGate actions and only forwards calls when the verdict is
+`executed_auto`.
 
 Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)):
-the MCP proxy (M8) and release polish (M9).
+release polish (M9).
 
 ## Quickstart
 
@@ -106,6 +109,11 @@ auditgate replay \
   examples/refunds/actions.jsonl \
   --policy examples/refunds/policy.yaml
 
+# Replay the MCP proxy shape:
+auditgate replay \
+  examples/mcp_proxy/actions.jsonl \
+  --policy examples/mcp_proxy/policy.yaml
+
 pytest -q
 ```
 
@@ -136,6 +144,12 @@ Policies may also select a domain gate-pack. If omitted, AuditGate uses
 
 ```yaml
 pack: refunds
+```
+
+For MCP proxy work, the SDK dependency is optional:
+
+```bash
+pip install "auditgate[mcp]"
 ```
 
 ## License & security

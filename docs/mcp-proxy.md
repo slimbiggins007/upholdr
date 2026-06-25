@@ -37,12 +37,13 @@ The proxy maps the verdict to an MCP response:
 - `reported_only` → "logged, not executed"
 - `denied` → refuse
 
-### 2. The thin proxy (`auditgate.mcp.proxy`) — SDK glue
+### 2. The thin proxy (`auditgate.mcp.proxy`) — SDK-free core
 
-Wrap one sample MCP server: map `tools/call (name, arguments)` → `Action`
-(name → type/tool, arguments → params, pick a `target` — the repeating identity, so
-novelty works), call `govern`, return the mapped response. The MCP SDK is an
-**optional dependency** so the core install stays light:
+Map `tools/call (name, arguments)` -> `Action` (name -> type/tool, arguments ->
+params, pick a `target` - the repeating identity, so novelty works), call
+`govern`, return the mapped response, and forward only when the verdict is
+`executed_auto`. The MCP SDK is an **optional dependency** so the core install
+stays light:
 
 ```toml
 [project.optional-dependencies]
@@ -56,6 +57,18 @@ mcp = ["mcp>=1.0"]
 AuditGate governs tool calls; it never connects to SaaS systems. The proxy forwards
 to whatever MCP server you put behind it — it doesn't implement the tools.
 
+## What ships in M8
+
+- `Governor.govern(action)` implements the replay-based live decision bridge and
+  persists every governed call.
+- `auditgate.mcp.proxy` provides SDK-free helpers:
+  - `action_from_tool_call(...)`
+  - `response_for_decision(...)`
+  - `GovernedToolProxy`
+- `examples/mcp_proxy/` demonstrates the replay shape.
+- `auditgate[mcp]` declares the optional SDK dependency; the core install remains
+  SDK-free.
+
 ## Tests
 
 - `govern()` matches `replay()` verdict-for-verdict over the same sequence — engine,
@@ -63,5 +76,6 @@ to whatever MCP server you put behind it — it doesn't implement the tools.
 - after a category earns `auto` through `govern()`, a familiar routine call
   auto-executes but a novel one does not.
 - each governed call is persisted.
-- the verdict → MCP-response mapping is a pure function (test without the SDK).
-- the live proxy against a sample server is a manual / integration smoke (SDK-gated).
+- the verdict -> MCP-response mapping is exercised without the SDK.
+- an SDK adapter can sit on top of `GovernedToolProxy` without changing the engine
+  path.

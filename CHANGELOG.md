@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [0.0.1] — M1 + M2 + M3 + M4 + M5 + M6 + M7 (unreleased)
+## [0.0.1] — M1 + M2 + M3 + M4 + M5 + M6 + M7 + M8 (unreleased)
 
 ### Added
 - Project skeleton, packaging (`pyproject.toml`, src layout), CI, Apache-2.0 license.
@@ -50,6 +50,14 @@ All notable changes to this project are documented here.
 - Refunds generality recipe: small familiar refunds can earn `auto`, large refunds
   escalate by amount even in an auto category, and new customers are surfaced by
   novelty.
+- M8 live governance bridge: `Governor.govern(...)` routes incoming calls at the
+  replay-derived category level, persists each call, and matches `auditgate replay`
+  verdict-for-verdict.
+- SDK-free MCP proxy core: `auditgate.mcp.proxy` maps `tools/call` to `Action` and
+  maps verdicts to forward / approval-required / logged / denied responses.
+- Optional MCP extra: `auditgate[mcp]`.
+- `examples/mcp_proxy/` recipe demonstrating the MCP proxy shape without adding
+  connectors to core.
 
 ### Reserved for later milestones (see `docs/ROADMAP.md`)
-- Thin MCP proxy (M8).
+- Packaging, release provenance, and docs polish (M9).

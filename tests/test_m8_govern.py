@@ -83,6 +83,12 @@ def test_govern_executes_proven_routine_then_holds_novel(tmp_path: Path) -> None
     assert novel.verdict.value != "executed_auto", (
         "a novel call in an auto category must not auto-execute (the proxy asks for approval)"
     )
+    assert novel.risk.band.value == "elevated", (
+        "govern() must persist the replay routing risk, including novelty"
+    )
+    latest = gov.store.latest()
+    assert latest is not None
+    assert latest["risk_band"] == "elevated"
     gov.store.close()
 
 

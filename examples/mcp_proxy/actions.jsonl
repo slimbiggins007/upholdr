@@ -1,0 +1,6 @@
+{"type": "read.metrics", "tool": "safe.read", "target": "dataset:metrics", "params": {"target": "dataset:metrics"}, "session_id": "mcp-demo"}
+{"type": "read.metrics", "tool": "safe.read", "target": "dataset:metrics", "params": {"target": "dataset:metrics"}, "session_id": "mcp-demo"}
+{"type": "read.metrics", "tool": "safe.read", "target": "dataset:metrics", "params": {"target": "dataset:metrics"}, "session_id": "mcp-demo"}
+{"type": "read.metrics", "tool": "safe.read", "target": "dataset:metrics", "params": {"target": "dataset:metrics"}, "session_id": "mcp-demo"}
+{"type": "read.metrics", "tool": "safe.read", "target": "dataset:metrics", "params": {"target": "dataset:metrics"}, "session_id": "mcp-demo"}
+{"type": "read.metrics", "tool": "safe.read", "target": "dataset:novel", "params": {"target": "dataset:novel"}, "session_id": "mcp-demo"}

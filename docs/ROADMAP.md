@@ -24,7 +24,10 @@ something you can run and test.
 - [x] **M7 — refunds generality example.** Policy-declared `pack: refunds`,
       amount-aware refund gate-pack, and a recipe proving the engine is not
       access/data-specific.
-- [ ] **M8 — thin MCP proxy** governing a sample MCP server's tool calls.
+- [x] **M8 — thin MCP proxy** governing MCP-style tool calls.
+      `Governor.govern(...)` routes live calls at replay-derived category level;
+      `auditgate.mcp.proxy` maps governed verdicts to forward / approval-required
+      / logged / denied responses.
 - [ ] **M9 — packaging, release provenance, docs polish.**
 
 ## Scope guardrails
