@@ -27,7 +27,7 @@ sealed by a tamper-evident hash chain.
 - **vs human-in-the-loop libraries** — those ask forever; AuditGate's point is to
   ask *less* over time, with receipts to justify it.
 
-## Status: M4 (tamper-evident ledger)
+## Status: M6 (operator report)
 
 This repo implements the M1 end-to-end slice:
 
@@ -44,10 +44,14 @@ overrides are recorded in the ledger and demoting override kinds (`reject` /
 `reverse`) reset promotion counters with a clean-observation cooldown rather than
 locking the category forever. Persisted evaluations and overrides can be exported
 as a deterministic replay log, so operator feedback feeds the same derived ladder.
+M5 adds the access/data gate-pack (data-confidence, reversibility, exposure,
+blast-radius, and evidence-layer novelty). M6 adds the operator surface:
+`auditgate status`, `auditgate categories`, and a static HTML report that renders
+the same replay-derived ladder state plus ledger verification status.
 
 Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)):
-the full access/data gate-pack and the `agentic_bi` recipe (M5), the operator
-report (M6), and the MCP proxy (M8).
+the tiny refunds generality example (M7), the MCP proxy (M8), and release polish
+(M9).
 
 ## Quickstart
 
@@ -75,6 +79,21 @@ auditgate replay \
 
 # Verify the ledger hash chain:
 auditgate verify --db ./auditgate.db
+
+# Summarize the ledger and derived category state:
+auditgate status \
+  --db ./auditgate.db \
+  --policy examples/policies/access_data.policy.yaml
+
+auditgate categories \
+  --db ./auditgate.db \
+  --policy examples/policies/access_data.policy.yaml
+
+# Write a static operator report:
+auditgate report \
+  --db ./auditgate.db \
+  --policy examples/policies/access_data.policy.yaml \
+  --out report.html
 
 # Replay a log deterministically and watch one category climb the ladder:
 auditgate replay \

@@ -92,3 +92,36 @@ def test_report_writes_static_html_with_derived_state(tmp_path: Path) -> None:
     assert "<html" in html, "report should be an HTML document"
     assert "read.metrics:safe.read" in html, "report should list the category"
     assert "auto" in html, "report should show the derived level"
+
+
+def test_report_escapes_rendered_ledger_strings(tmp_path: Path) -> None:
+    db = tmp_path / "auditgate.db"
+    pol = _policy(tmp_path)
+    store = Store(db)
+    gov = Governor(default_gates(), store, load_policy(pol))
+    decision = gov.evaluate(
+        Action(
+            type="read.metrics",
+            tool="safe.read",
+            target="<script>alert(1)</script>",
+        )
+    )
+    gov.override(
+        decision.evaluation_id,
+        kind="reject",
+        operator="alice<script>",
+        reason="<b>bad range</b>",
+    )
+    store.close()
+    out = tmp_path / "report.html"
+
+    result = runner.invoke(
+        app, ["report", "--db", str(db), "--policy", str(pol), "--out", str(out)]
+    )
+
+    assert result.exit_code == 0, result.stdout
+    html = out.read_text()
+    assert "<script>alert(1)</script>" not in html
+    assert "<b>bad range</b>" not in html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+    assert "&lt;b&gt;bad range&lt;/b&gt;" in html

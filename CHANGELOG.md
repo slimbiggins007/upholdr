@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [0.0.1] — M1 + M2 + M3 + M4 (unreleased)
+## [0.0.1] — M1 + M2 + M3 + M4 + M5 + M6 (unreleased)
 
 ### Added
 - Project skeleton, packaging (`pyproject.toml`, src layout), CI, Apache-2.0 license.
@@ -35,8 +35,17 @@ All notable changes to this project are documented here.
 - M4 tamper-evident ledger: shared monotonic sequence across evaluations and
   overrides, SHA-256 hash chain, append-only SQLite triggers, and
   `auditgate verify`.
+- M5 access/data gate-pack: data-confidence, reversibility, exposure, and
+  blast-radius gates, plus evidence-layer novelty that feeds routing without
+  widening the stateless gate interface.
+- `examples/agentic_bi/` recipe showing the README-hero workflow: business-system
+  reads, internal posts, external sends, and escalations on the same engine.
+- M6 operator surface: `auditgate status`, `auditgate categories`, and
+  `auditgate report --out report.html`, all deriving category state through the
+  same ledger replay path as `auditgate replay`.
+- Static HTML operator report with escaped ledger content and ledger verification
+  status surfaced at the top.
 
 ### Reserved for later milestones (see `docs/ROADMAP.md`)
-- Full access/data gate-pack + `agentic_bi` recipe (M5); tiny refunds generality example (M7).
-- Operator report + extended CLI (M6).
+- Tiny refunds generality example (M7).
 - Thin MCP proxy (M8).

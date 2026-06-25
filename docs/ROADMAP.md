@@ -18,9 +18,9 @@ something you can run and test.
       derived replay ladder; malformed actions fail closed.
 - [x] **M4 — tamper-evident ledger.** Hash chain + append-only triggers +
       `auditgate verify`. Finalize `docs/threat-model.md` first.
-- [ ] **M5 — access/data gate-pack** (reversibility / exposure / novelty /
+- [x] **M5 — access/data gate-pack** (reversibility / exposure / novelty /
       blast-radius / data-confidence) **+ `agentic_bi` recipe** (the README hero).
-- [ ] **M6 — operator report (static HTML) + CLI** (`status`, `categories`, `report`).
+- [x] **M6 — operator report (static HTML) + CLI** (`status`, `categories`, `report`).
 - [ ] **M7 — refunds generality example.**
 - [ ] **M8 — thin MCP proxy** governing a sample MCP server's tool calls.
 - [ ] **M9 — packaging, release provenance, docs polish.**

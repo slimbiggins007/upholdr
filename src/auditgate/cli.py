@@ -5,9 +5,8 @@ Implemented:
   auditgate override   record operator feedback for a ledger decision
   auditgate replay     deterministic replay over an action log
   auditgate verify     validate the ledger hash chain
-
-Reserved (see docs/ROADMAP.md):
   auditgate status     M6  per-category ladder state
+  auditgate categories M6  derived category levels
   auditgate report     M6  static HTML operator report
 """
 
@@ -26,6 +25,13 @@ from auditgate.override import OverrideKind
 from auditgate.packs.access_data import default_gates
 from auditgate.replay import ReplayResult
 from auditgate.replay import replay as run_replay
+from auditgate.report import (
+    OperatorSnapshot,
+    build_snapshot,
+    categories_payload,
+    render_html,
+    status_payload,
+)
 from auditgate.store import Store
 
 app = typer.Typer(
@@ -97,6 +103,14 @@ def _replay_payload(result: ReplayResult) -> dict[str, Any]:
         ],
         "final_levels": {cat: level.value for cat, level in result.final_levels.items()},
     }
+
+
+def _snapshot_for(db: Path, policy: Path | None) -> OperatorSnapshot:
+    store = Store(db)
+    try:
+        return build_snapshot(store, load_policy(_resolve_policy(policy)))
+    finally:
+        store.close()
 
 
 @app.callback()
@@ -219,6 +233,44 @@ def verify(
     )
     if not result.ok:
         raise typer.Exit(1)
+
+
+@app.command()
+def status(
+    db: Annotated[Path, typer.Option("--db", help="SQLite ledger path.")] = _DEFAULT_DB,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="policy.yaml with ladder thresholds.")
+    ] = None,
+) -> None:
+    """Summarize ledger health and replay-derived category counts."""
+    snapshot = _snapshot_for(db, policy)
+    typer.echo(json.dumps(status_payload(snapshot), indent=2))
+
+
+@app.command()
+def categories(
+    db: Annotated[Path, typer.Option("--db", help="SQLite ledger path.")] = _DEFAULT_DB,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="policy.yaml with ladder thresholds.")
+    ] = None,
+) -> None:
+    """Show replay-derived category ladder state."""
+    snapshot = _snapshot_for(db, policy)
+    typer.echo(json.dumps(categories_payload(snapshot), indent=2))
+
+
+@app.command()
+def report(
+    out: Annotated[Path, typer.Option("--out", help="Static HTML report path.")],
+    db: Annotated[Path, typer.Option("--db", help="SQLite ledger path.")] = _DEFAULT_DB,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="policy.yaml with ladder thresholds.")
+    ] = None,
+) -> None:
+    """Write a static HTML operator report."""
+    snapshot = _snapshot_for(db, policy)
+    out.write_text(render_html(snapshot), encoding="utf-8")
+    typer.echo(json.dumps({"out": str(out), **status_payload(snapshot)}, indent=2))
 
 
 if __name__ == "__main__":

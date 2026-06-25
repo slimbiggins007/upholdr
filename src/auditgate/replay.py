@@ -38,11 +38,24 @@ class ReplayDecision:
 
 
 @dataclass(frozen=True)
+class CategoryStats:
+    """Derived per-category replay state for operator surfaces."""
+
+    level: PolicyLevel
+    clean_count: int
+    routine_clean_count: int
+    distinct_sessions: int
+    overrides: int
+    cooldown_remaining: int
+
+
+@dataclass(frozen=True)
 class ReplayResult:
     """All replay decisions plus final derived category levels."""
 
     decisions: list[ReplayDecision]
     final_levels: dict[str, PolicyLevel]
+    category_stats: dict[str, CategoryStats] = field(default_factory=dict)
 
 
 @dataclass
@@ -100,8 +113,16 @@ def replay(events: Sequence[Mapping[str, Any]], policy: Policy) -> ReplayResult:
         )
         _update_state(state, action, raw, base_risk, ladder, fingerprint)
 
-    final_levels = {cat: _level_for(state, ladder) for cat, state in states.items()}
-    return ReplayResult(decisions=decisions, final_levels=final_levels)
+    category_stats = {
+        cat: _category_stats(state, ladder)
+        for cat, state in states.items()
+    }
+    final_levels = {cat: stats.level for cat, stats in category_stats.items()}
+    return ReplayResult(
+        decisions=decisions,
+        final_levels=final_levels,
+        category_stats=category_stats,
+    )
 
 
 def _event_ts(raw: Mapping[str, Any], idx: int) -> str:
@@ -121,6 +142,20 @@ def _level_for(state: _CategoryEvidence, ladder: LadderConfig) -> PolicyLevel:
     if state.clean_count >= ladder.promote_to_suggest_after:
         return PolicyLevel.SUGGEST
     return PolicyLevel.REPORT_ONLY
+
+
+def _category_stats(
+    state: _CategoryEvidence,
+    ladder: LadderConfig,
+) -> CategoryStats:
+    return CategoryStats(
+        level=_level_for(state, ladder),
+        clean_count=state.clean_count,
+        routine_clean_count=state.routine_clean_count,
+        distinct_sessions=len(state.distinct_sessions),
+        overrides=state.overrides,
+        cooldown_remaining=state.cooldown_remaining,
+    )
 
 
 def _update_state(
