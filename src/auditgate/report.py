@@ -156,7 +156,12 @@ def categories_payload(snapshot: OperatorSnapshot) -> dict[str, object]:
 def render_html(snapshot: OperatorSnapshot) -> str:
     verify_status = "intact" if snapshot.verify.ok else "tampered"
     category_rows = "\n".join(_category_tr(row) for row in snapshot.categories)
-    decision_rows = "\n".join(_decision_tr(row) for row in snapshot.decisions[-50:])
+    visible_decisions = snapshot.decisions[-50:]
+    decision_rows = "\n".join(_decision_tr(row) for row in visible_decisions)
+    decision_heading = (
+        f"Recent Decisions (last {len(visible_decisions)} of "
+        f"{snapshot.evaluation_count})"
+    )
     override_rows = "\n".join(_override_tr(row) for row in snapshot.overrides)
     if not category_rows:
         category_rows = '<tr><td colspan="7">No categories yet.</td></tr>'
@@ -228,7 +233,7 @@ def render_html(snapshot: OperatorSnapshot) -> str:
     </tbody>
   </table>
 
-  <h2>Recent Decisions</h2>
+  <h2>{_h(decision_heading)}</h2>
   <table>
     <thead>
       <tr>

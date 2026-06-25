@@ -92,6 +92,7 @@ def test_report_writes_static_html_with_derived_state(tmp_path: Path) -> None:
     assert "<html" in html, "report should be an HTML document"
     assert "read.metrics:safe.read" in html, "report should list the category"
     assert "auto" in html, "report should show the derived level"
+    assert "last 8 of 8" in html, "report should disclose recent-decision truncation"
 
 
 def test_report_escapes_rendered_ledger_strings(tmp_path: Path) -> None:
