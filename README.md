@@ -27,7 +27,7 @@ tamper-evident sealing lands in M4.
 - **vs human-in-the-loop libraries** — those ask forever; AuditGate's point is to
   ask *less* over time, with receipts to justify it.
 
-## Status: M2 (deterministic replay + ladder)
+## Status: M3 (overrides + cooldown demotion)
 
 This repo implements the M1 end-to-end slice:
 
@@ -39,12 +39,14 @@ M2 adds deterministic replay and a derived per-category ladder:
 
 Clean routine observations can promote a category all the way to `auto`. Clean
 elevated observations can promote a category to `suggest`, but they do not unlock
-auto-execution; high-risk or fail-closed observations stay escalated.
+auto-execution; high-risk or fail-closed observations stay escalated. Operator
+overrides are recorded in the ledger and demoting override kinds (`reject` /
+`reverse`) reset promotion counters with a clean-observation cooldown rather than
+locking the category forever.
 
 Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)):
-override workflows and harder fail-closed paths (M3), hash-chain ledger sealing +
-`verify` (M4), the full access/data gate-pack and the `agentic_bi` recipe (M5),
-the operator report (M6), and the MCP proxy (M8).
+hash-chain ledger sealing + `verify` (M4), the full access/data gate-pack and the
+`agentic_bi` recipe (M5), the operator report (M6), and the MCP proxy (M8).
 
 ## Quickstart
 
@@ -56,6 +58,13 @@ pip install -e ".[dev]"
 auditgate evaluate \
   --file examples/access_actions.jsonl \
   --policy examples/policies/access_data.policy.yaml \
+  --db ./auditgate.db
+
+# Record operator feedback against a persisted evaluation:
+auditgate override 1 \
+  --kind reject \
+  --operator alice@example.com \
+  --reason "wrong data range" \
   --db ./auditgate.db
 
 # Replay a log deterministically and watch one category climb the ladder:

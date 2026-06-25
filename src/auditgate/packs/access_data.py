@@ -10,7 +10,37 @@ from __future__ import annotations
 
 from auditgate.action import Action
 from auditgate.config import UNKNOWN_TOOL, Policy
-from auditgate.gate import Axis, Gate, GateResult
+from auditgate.gate import Axis, Gate, GateResult, Severity
+
+
+class ActionShapeGate(Gate):
+    """Validate required action fields before any policy-specific gate runs."""
+
+    name = "action_shape"
+    axis = Axis.DATA_CONFIDENCE
+    blocking = True
+
+    def evaluate(self, action: Action, policy: Policy) -> GateResult:
+        del policy
+        if not action.type:
+            return GateResult(
+                gate_name=self.name,
+                axis=self.axis,
+                passed=False,
+                blocking=True,
+                severity=Severity.CRITICAL,
+                data_complete=False,
+                reason="missing required action type",
+            )
+        return GateResult(
+            gate_name=self.name,
+            axis=self.axis,
+            passed=True,
+            blocking=True,
+            severity=Severity.NONE,
+            data_complete=True,
+            reason="required action shape present",
+        )
 
 
 class ToolRegistryGate(Gate):
@@ -58,4 +88,4 @@ class ToolRegistryGate(Gate):
 
 def default_gates() -> list[Gate]:
     """The gates AuditGate runs by default before the full M5 pack."""
-    return [ToolRegistryGate()]
+    return [ActionShapeGate(), ToolRegistryGate()]

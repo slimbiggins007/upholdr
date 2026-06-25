@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [0.0.1] — M1 + M2 (unreleased)
+## [0.0.1] — M1 + M2 + M3 (unreleased)
 
 ### Added
 - Project skeleton, packaging (`pyproject.toml`, src layout), CI, Apache-2.0 license.
@@ -22,9 +22,14 @@ All notable changes to this project are documented here.
 - Tiny ladder demo: `examples/ladder_actions.jsonl` +
   `examples/policies/tiny_ladder.policy.yaml`.
 - One acceptance test proving the loop and the fail-closed path.
+- M3 override workflow: `governor.override(...)`, `auditgate override`, and a
+  SQLite `overrides` ledger table for operator feedback.
+- Demoting override kinds (`reject`, `reverse`) reset promotion counters and use a
+  clean-observation cooldown instead of a permanent zero-overrides lock.
+- Hardened fail-closed paths for malformed actions with missing required action
+  type, even when the tool itself is registered.
 
 ### Reserved for later milestones (see `docs/ROADMAP.md`)
-- Override workflows + fail-closed hardening (M3).
 - Hash-chain ledger sealing + `verify` (M4).
 - Full access/data gate-pack + `agentic_bi` recipe (M5); tiny refunds generality example (M7).
 - Operator report + extended CLI (M6).

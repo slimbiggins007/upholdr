@@ -12,5 +12,5 @@ ladder:
   promote_to_suggest_after: 2
   promote_to_auto_after: 4
   min_distinct_sessions: 1
-  require_zero_overrides: true
   demote_on_override: true
+  demotion_cooldown_clean_after: 2

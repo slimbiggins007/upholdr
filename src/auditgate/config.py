@@ -52,7 +52,7 @@ UNKNOWN_TOOL = ToolDescriptor(
 class LadderConfig:
     """Promotion/demotion thresholds for derived category state.
 
-    M2 derives ladder state by replaying the ordered action log. These values are
+    M2/M3 derive ladder state by replaying the ordered action log. These values are
     read from ``policy.raw["ladder"]`` when present, with conservative defaults
     for zero-config use.
     """
@@ -60,7 +60,10 @@ class LadderConfig:
     promote_to_suggest_after: int = 10
     promote_to_auto_after: int = 25
     min_distinct_sessions: int = 3
-    require_zero_overrides: bool = True
+    demotion_cooldown_clean_after: int = 3
+    # Deprecated compatibility knob: M3 uses cooldown/decay instead of a permanent
+    # "zero overrides forever" lock.
+    require_zero_overrides: bool = False
     demote_on_override: bool = True
 
 
@@ -98,6 +101,10 @@ class Policy:
             min_distinct_sessions=_as_int(
                 raw_ladder.get("min_distinct_sessions"),
                 defaults.min_distinct_sessions,
+            ),
+            demotion_cooldown_clean_after=_as_int(
+                raw_ladder.get("demotion_cooldown_clean_after"),
+                defaults.demotion_cooldown_clean_after,
             ),
             require_zero_overrides=_as_bool(
                 raw_ladder.get("require_zero_overrides"),

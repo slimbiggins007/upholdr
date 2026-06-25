@@ -27,7 +27,7 @@ def test_known_action_produces_decision_and_row(tmp_path: Path) -> None:
     # Action -> Decision
     assert decision.verdict is Verdict.REPORTED_ONLY  # new category, gates green
     assert decision.evaluation_id is not None
-    assert len(decision.gate_results) == 1
+    assert {r.gate_name for r in decision.gate_results} == {"action_shape", "tool_registry"}
 
     # Decision -> DB row
     assert store.count() == 1

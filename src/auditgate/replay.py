@@ -1,11 +1,11 @@
-"""Deterministic replay for M2.
+"""Deterministic replay for M2/M3.
 
 Replay is intentionally pure and in-memory:
 
     ordered event log + policy config -> decisions + final category state
 
-There is no ``categories`` table in M2. A materialized table can arrive later as a
-cache, but the source of truth stays the ordered event stream.
+There is no ``categories`` table. A materialized table can arrive later as a cache,
+but the source of truth stays the ordered event stream.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from auditgate.action import Action
 from auditgate.config import LadderConfig, Policy
 from auditgate.decision import PolicyLevel, Verdict
 from auditgate.governor import category_key, route
+from auditgate.override import DEMOTING_OVERRIDE_KINDS, OverrideKind, parse_override_kind
 from auditgate.packs.access_data import default_gates
 from auditgate.risk import RiskAssessment, RiskBand, aggregate
 
@@ -48,10 +49,11 @@ class _CategoryEvidence:
     routine_clean_count: int = 0
     distinct_sessions: set[str] = field(default_factory=set)
     overrides: int = 0
+    cooldown_remaining: int = 0
 
 
 def replay(events: Sequence[Mapping[str, Any]], policy: Policy) -> ReplayResult:
-    """Replay raw action events through the M2 routing matrix.
+    """Replay raw action events through the routing matrix.
 
     This function must not read wall-clock time, persistent state, RNG, or any
     unordered container for observable output. Event timestamps are copied from
@@ -97,7 +99,7 @@ def _event_ts(raw: Mapping[str, Any], idx: int) -> str:
 
 
 def _level_for(state: _CategoryEvidence, ladder: LadderConfig) -> PolicyLevel:
-    if ladder.require_zero_overrides and state.overrides:
+    if state.cooldown_remaining > 0:
         return PolicyLevel.REPORT_ONLY
     if len(state.distinct_sessions) < ladder.min_distinct_sessions:
         return PolicyLevel.REPORT_ONLY
@@ -115,12 +117,14 @@ def _update_state(
     risk: RiskAssessment,
     ladder: LadderConfig,
 ) -> None:
-    if _event_has_override(raw):
+    override_kind = _override_kind(raw)
+    if override_kind is not None:
         state.overrides += 1
-        if ladder.demote_on_override:
+        if ladder.demote_on_override and override_kind in DEMOTING_OVERRIDE_KINDS:
             state.clean_count = 0
             state.routine_clean_count = 0
             state.distinct_sessions.clear()
+            state.cooldown_remaining = ladder.demotion_cooldown_clean_after
         return
 
     if _is_clean_observation(risk):
@@ -128,13 +132,17 @@ def _update_state(
         state.distinct_sessions.add(action.session_id)
         if risk.band is RiskBand.ROUTINE:
             state.routine_clean_count += 1
+        if state.cooldown_remaining > 0:
+            state.cooldown_remaining -= 1
 
 
-def _event_has_override(raw: Mapping[str, Any]) -> bool:
-    value = raw.get("override", raw.get("human_override", False))
-    if isinstance(value, bool):
-        return value
-    return str(value).strip().lower() in {"1", "true", "yes", "on"}
+def _override_kind(raw: Mapping[str, Any]) -> OverrideKind | None:
+    value = raw.get("override_kind", raw.get("override", raw.get("human_override")))
+    if value is None or value is False:
+        return None
+    if value is True:
+        return OverrideKind.REJECT
+    return parse_override_kind(str(value))
 
 
 def _is_clean_observation(risk: RiskAssessment) -> bool:

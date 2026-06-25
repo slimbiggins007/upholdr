@@ -2,6 +2,7 @@
 
 Implemented:
   auditgate evaluate   ingest a single action and append one decision row
+  auditgate override   record operator feedback for a ledger decision
   auditgate replay     deterministic replay over an action log
 
 Reserved (see docs/ROADMAP.md):
@@ -21,6 +22,7 @@ import typer
 from auditgate.action import Action
 from auditgate.config import load_policy
 from auditgate.governor import Governor
+from auditgate.override import OverrideKind
 from auditgate.packs.access_data import default_gates
 from auditgate.replay import ReplayResult
 from auditgate.replay import replay as run_replay
@@ -137,6 +139,33 @@ def evaluate(
                 "data_incomplete": decision.risk.data_incomplete,
                 "reason": decision.reason,
                 "evaluation_id": decision.evaluation_id,
+                "ledger": str(db),
+            },
+            indent=2,
+        )
+    )
+
+
+@app.command()
+def override(
+    evaluation_id: Annotated[int, typer.Argument(help="Evaluation id to override.")],
+    kind: Annotated[OverrideKind, typer.Option("--kind", help="approve, reject, or reverse.")],
+    operator: Annotated[str, typer.Option("--operator", help="Operator recording feedback.")],
+    reason: Annotated[str, typer.Option("--reason", help="Why this override was recorded.")],
+    db: Annotated[Path, typer.Option("--db", help="SQLite ledger path.")] = _DEFAULT_DB,
+) -> None:
+    """Record operator feedback for a prior evaluation."""
+    store = Store(db)
+    override_id = store.append_override(evaluation_id, kind, operator, reason)
+    store.close()
+    typer.echo(
+        json.dumps(
+            {
+                "override_id": override_id,
+                "evaluation_id": evaluation_id,
+                "kind": kind.value,
+                "operator": operator,
+                "reason": reason,
                 "ledger": str(db),
             },
             indent=2,

@@ -24,7 +24,7 @@ class Action:
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> Action:
         return cls(
-            type=d["type"],
+            type=str(d.get("type", "")),
             target=d.get("target", ""),
             tool=d.get("tool"),
             params=dict(d.get("params", {})),

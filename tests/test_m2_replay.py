@@ -37,7 +37,8 @@ CONTRACT the implementation must satisfy:
     dependence on wall-clock, RNG, set/dict iteration order, or persistent state.
 
 Ladder thresholds (policy.raw["ladder"]): promote_to_suggest_after,
-promote_to_auto_after, min_distinct_sessions, require_zero_overrides, demote_on_override.
+promote_to_auto_after, min_distinct_sessions, demote_on_override,
+demotion_cooldown_clean_after.
 
 The accessors below tolerate either attribute or dict access and either enum or str,
 so the contract pins the DATA (verdicts, levels, category keys, timestamps) without
@@ -134,8 +135,8 @@ _TINY_LADDER = {
     "promote_to_suggest_after": 2,
     "promote_to_auto_after": 4,
     "min_distinct_sessions": 1,
-    "require_zero_overrides": True,
     "demote_on_override": True,
+    "demotion_cooldown_clean_after": 2,
 }
 
 
@@ -230,7 +231,6 @@ def test_elevated_category_climbs_to_suggest_but_never_auto(tmp_path):
 def test_demoting_override_resets_routine_auto_counter(tmp_path):
     ladder = {
         **_TINY_LADDER,
-        "require_zero_overrides": False,
         "min_distinct_sessions": 0,
     }
     policy = load_policy(_write_policy(tmp_path, _SAFE_TOOL, ladder))

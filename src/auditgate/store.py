@@ -1,4 +1,4 @@
-"""SQLite audit store — M1.
+"""SQLite audit store — M1/M3.
 
 Append-only *by convention*. The tamper-evident hash chain (``prev_hash`` /
 ``record_hash``), the immutability triggers, and the ``verify`` command are M4 —
@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from auditgate.decision import Decision
+from auditgate.override import OverrideKind, parse_override_kind
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS evaluations (
@@ -43,6 +44,15 @@ CREATE TABLE IF NOT EXISTS gate_results (
     blocking      INTEGER NOT NULL,
     severity      TEXT    NOT NULL,
     data_complete INTEGER NOT NULL,
+    reason        TEXT    NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS overrides (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts            TEXT    NOT NULL,
+    evaluation_id INTEGER NOT NULL REFERENCES evaluations(id),
+    kind          TEXT    NOT NULL,
+    operator      TEXT    NOT NULL,
     reason        TEXT    NOT NULL
 );
 """
@@ -121,6 +131,36 @@ class Store:
     def latest(self) -> sqlite3.Row | None:
         return self._conn.execute(
             "SELECT * FROM evaluations ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+
+    def append_override(
+        self,
+        evaluation_id: int,
+        kind: str | OverrideKind,
+        operator: str,
+        reason: str,
+    ) -> int:
+        """Persist one operator override and return its id."""
+        parsed_kind = parse_override_kind(kind)
+        row = self._conn.execute(
+            "SELECT id FROM evaluations WHERE id = ?",
+            (evaluation_id,),
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"evaluation_id {evaluation_id} does not exist")
+        cur = self._conn.execute(
+            """
+            INSERT INTO overrides (ts, evaluation_id, kind, operator, reason)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (_utcnow_iso(), evaluation_id, parsed_kind.value, operator, reason),
+        )
+        self._conn.commit()
+        return int(cur.lastrowid or 0)
+
+    def latest_override(self) -> sqlite3.Row | None:
+        return self._conn.execute(
+            "SELECT * FROM overrides ORDER BY id DESC LIMIT 1"
         ).fetchone()
 
     def close(self) -> None:

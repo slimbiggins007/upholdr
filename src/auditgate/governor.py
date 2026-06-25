@@ -10,7 +10,6 @@ categories table in M2.
 
 Still reserved:
 
-  * M3: override workflows + harder fail-closed paths.
   * M4: hash-chain ledger sealing + ``verify``.
 """
 
@@ -20,6 +19,7 @@ from auditgate.action import Action
 from auditgate.config import Policy
 from auditgate.decision import Decision, PolicyLevel, Verdict
 from auditgate.gate import Gate, GateResult
+from auditgate.override import OverrideKind
 from auditgate.risk import RiskAssessment, RiskBand, aggregate
 from auditgate.store import Store
 
@@ -31,7 +31,7 @@ def category_key(action: Action) -> str:
     direction x surface x data_class product — that would make every category too
     sparse for any of them to ever earn promotion.
     """
-    return f"{action.type}:{action.tool or '-'}"
+    return f"{action.type or '<missing>'}:{action.tool or '-'}"
 
 
 def _fail_closed_reason(results: list[GateResult]) -> str:
@@ -102,3 +102,16 @@ class Governor:
     # govern() (evaluate + execute when auto & safe) arrives with the executor
     # surface. M2 can emit ``executed_auto`` during replay, but single-shot
     # evaluation still does not call tools.
+
+    def override(
+        self,
+        evaluation_id: int | None,
+        *,
+        kind: str | OverrideKind,
+        operator: str,
+        reason: str,
+    ) -> int:
+        """Record operator feedback for a prior evaluation."""
+        if evaluation_id is None:
+            raise ValueError("cannot override a decision that has not been persisted")
+        return self.store.append_override(evaluation_id, kind, operator, reason)

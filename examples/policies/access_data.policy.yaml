@@ -46,5 +46,5 @@ tools:
 #   promote_to_suggest_after: 10
 #   promote_to_auto_after: 25
 #   min_distinct_sessions: 3
-#   require_zero_overrides: true
 #   demote_on_override: true
+#   demotion_cooldown_clean_after: 3
