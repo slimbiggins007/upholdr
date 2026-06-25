@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from auditgate.config import Policy
-from auditgate.gate import Gate
+from upholdr.config import Policy
+from upholdr.gate import Gate
 
 
 def default_gates_for_policy(policy: Policy) -> list[Gate]:
@@ -13,11 +13,11 @@ def default_gates_for_policy(policy: Policy) -> list[Gate]:
     """
     pack = policy.pack()
     if pack == "access_data":
-        from auditgate.packs.access_data import default_gates
+        from upholdr.packs.access_data import default_gates
 
         return default_gates()
     if pack == "refunds":
-        from auditgate.packs.refunds import default_gates
+        from upholdr.packs.refunds import default_gates
 
         return default_gates()
     raise ValueError(f"unknown gate pack {pack!r}")

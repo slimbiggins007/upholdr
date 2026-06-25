@@ -9,9 +9,9 @@ from typing import Any
 class Action:
     """A proposed operation an agent wants to perform.
 
-    AuditGate *evaluates* Actions; it never executes the underlying tool itself.
+    Upholdr *evaluates* Actions; it never executes the underlying tool itself.
     The ``tool`` field references a descriptor in the policy's tool registry
-    (see :mod:`auditgate.config`). An action whose ``tool`` is not registered is
+    (see :mod:`upholdr.config`). An action whose ``tool`` is not registered is
     treated as worst-case and fails closed.
     """
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
-from auditgate.gate import SEVERITY_RANK, GateResult, Severity
+from upholdr.gate import SEVERITY_RANK, GateResult, Severity
 
 
 class RiskBand(str, Enum):

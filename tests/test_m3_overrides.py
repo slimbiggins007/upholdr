@@ -4,13 +4,13 @@ from pathlib import Path
 
 import yaml
 
-from auditgate.action import Action
-from auditgate.config import load_policy
-from auditgate.decision import Verdict
-from auditgate.governor import Governor
-from auditgate.packs.access_data import default_gates
-from auditgate.replay import replay
-from auditgate.store import Store
+from upholdr.action import Action
+from upholdr.config import load_policy
+from upholdr.decision import Verdict
+from upholdr.governor import Governor
+from upholdr.packs.access_data import default_gates
+from upholdr.replay import replay
+from upholdr.store import Store
 
 REPO = Path(__file__).resolve().parents[1]
 POLICY = REPO / "examples" / "policies" / "access_data.policy.yaml"
@@ -51,7 +51,7 @@ def _clean_event() -> dict:
 
 
 def test_governor_override_persists_operator_feedback(tmp_path: Path) -> None:
-    store = Store(tmp_path / "auditgate.db")
+    store = Store(tmp_path / "upholdr.db")
     gov = Governor(default_gates(), store, load_policy(POLICY))
     decision = gov.evaluate(
         Action(type="read.revenue_summary", target="Sheet:Q2", tool="google_sheets.read")
@@ -76,7 +76,7 @@ def test_governor_override_persists_operator_feedback(tmp_path: Path) -> None:
 
 def test_persisted_override_feeds_replay_ladder(tmp_path: Path) -> None:
     policy = load_policy(_write_policy(tmp_path, _SAFE_TOOL, _TINY_LADDER))
-    store = Store(tmp_path / "auditgate.db")
+    store = Store(tmp_path / "upholdr.db")
     gov = Governor(default_gates(), store, policy)
     category = "read.metrics:safe.read"
 

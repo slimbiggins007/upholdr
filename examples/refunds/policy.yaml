@@ -1,5 +1,5 @@
-# refunds — proving AuditGate's engine governs a NON access/data domain unchanged.
-# AuditGate governs tool calls; it never connects to SaaS systems.
+# refunds — proving Upholdr's engine governs a NON access/data domain unchanged.
+# Upholdr governs tool calls; it never connects to SaaS systems.
 #
 # `pack: refunds` selects the M7 refunds gate-pack, where AmountGate sees refund
 # amount directly. Small familiar refunds can earn auto; large refunds still

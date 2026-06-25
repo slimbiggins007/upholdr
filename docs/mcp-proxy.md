@@ -1,6 +1,6 @@
 # M8 — the MCP proxy (governing an agent's tool calls)
 
-This is where "leads with MCP" gets its code. M8 puts AuditGate in front of an MCP
+This is where "leads with MCP" gets its code. M8 puts Upholdr in front of an MCP
 server: it intercepts `tools/call`, governs the call, and forwards it / asks for
 approval / just logs it — so an agent earns the right to run its *proven* tool calls
 automatically while the risky and novel ones still go to a human, with a receipt for
@@ -26,7 +26,7 @@ def govern(self, action):
 ```
 
 Routing the appended call through `replay` means **`govern()` agrees with
-`auditgate replay` verdict-for-verdict** — one source of truth, no parallel routing
+`upholdr replay` verdict-for-verdict** — one source of truth, no parallel routing
 logic. (Perf: this replays the ledger per call, O(ledger). Fine for a thin proxy; a
 materialized category cache is a future optimization, not M8.)
 
@@ -37,7 +37,7 @@ The proxy maps the verdict to an MCP response:
 - `reported_only` → "logged, not executed"
 - `denied` → refuse
 
-### 2. The thin proxy (`auditgate.mcp.proxy`) — SDK-free core
+### 2. The thin proxy (`upholdr.mcp.proxy`) — SDK-free core
 
 Map `tools/call (name, arguments)` -> `Action` (name -> type/tool, arguments ->
 params, pick a `target` - the repeating identity, so novelty works), call
@@ -50,23 +50,23 @@ stays light:
 mcp = ["mcp>=1.0"]
 ```
 
-`pip install auditgate[mcp]` for the proxy.
+`pip install upholdr[mcp]` for the proxy.
 
 ## Scope guardrail (unchanged)
 
-AuditGate governs tool calls; it never connects to SaaS systems. The proxy forwards
+Upholdr governs tool calls; it never connects to SaaS systems. The proxy forwards
 to whatever MCP server you put behind it — it doesn't implement the tools.
 
 ## What ships in M8
 
 - `Governor.govern(action)` implements the replay-based live decision bridge and
   persists every governed call.
-- `auditgate.mcp.proxy` provides SDK-free helpers:
+- `upholdr.mcp.proxy` provides SDK-free helpers:
   - `action_from_tool_call(...)`
   - `response_for_decision(...)`
   - `GovernedToolProxy`
 - `examples/mcp_proxy/` demonstrates the replay shape.
-- `auditgate[mcp]` declares the optional SDK dependency; the core install remains
+- `upholdr[mcp]` declares the optional SDK dependency; the core install remains
   SDK-free.
 
 ## Tests

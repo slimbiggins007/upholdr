@@ -7,11 +7,11 @@ refund amount is visible to governance.
 
 from pathlib import Path
 
-from auditgate.action import Action
-from auditgate.config import load_policy
-from auditgate.governor import Governor
-from auditgate.replay import replay
-from auditgate.store import Store
+from upholdr.action import Action
+from upholdr.config import load_policy
+from upholdr.governor import Governor
+from upholdr.replay import replay
+from upholdr.store import Store
 
 REPO = Path(__file__).resolve().parents[1]
 POLICY = REPO / "examples" / "refunds" / "policy.yaml"
@@ -62,7 +62,7 @@ def test_new_customer_refund_is_surfaced_by_novelty() -> None:
 
 def test_governor_uses_policy_declared_refunds_pack(tmp_path: Path) -> None:
     policy = load_policy(POLICY)
-    store = Store(tmp_path / "auditgate.db")
+    store = Store(tmp_path / "upholdr.db")
     gov = Governor.for_policy(store=store, policy=policy)
 
     decision = gov.evaluate(

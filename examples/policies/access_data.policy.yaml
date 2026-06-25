@@ -1,7 +1,7 @@
-# AuditGate policy — access/data pack (M1/M2 slice).
+# Upholdr policy — access/data pack (M1/M2 slice).
 #
-# AuditGate governs tool calls; it never connects to SaaS systems.
-# The `tools:` registry is DECLARATIVE metadata only — AuditGate reads it to judge
+# Upholdr governs tool calls; it never connects to SaaS systems.
+# The `tools:` registry is DECLARATIVE metadata only — Upholdr reads it to judge
 # risk, never to call the tool. `data_class` is declared by you, not detected;
 # mislabeling it is a governance gap you own. A tool that is not listed here is
 # treated as worst-case (write / external / unknown / critical) and fails closed.
@@ -40,7 +40,7 @@ tools:
 
 # --- Promotion / demotion ladder ---------------------------------------------
 # M2 reads these thresholds during deterministic replay. The single-action
-# `auditgate evaluate` path still routes at the report_only floor because it has
+# `upholdr evaluate` path still routes at the report_only floor because it has
 # no event history to derive from.
 # ladder:
 #   promote_to_suggest_after: 10

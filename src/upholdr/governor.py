@@ -5,22 +5,22 @@ M1 implements the minimal end-to-end persistence loop:
     Action -> GateResult(s) -> Decision -> SQLite row
 
 M2 adds the shared routing matrix used by both single-shot evaluation and replay.
-Per-category promotion state is derived in :mod:`auditgate.replay`; there is no
+Per-category promotion state is derived in :mod:`upholdr.replay`; there is no
 categories table in M2.
 
-Ledger sealing and verification live in :mod:`auditgate.store`.
+Ledger sealing and verification live in :mod:`upholdr.store`.
 """
 
 from __future__ import annotations
 
-from auditgate.action import Action
-from auditgate.config import Policy
-from auditgate.decision import Decision, PolicyLevel, Verdict
-from auditgate.gate import Axis, Gate, GateResult, Severity
-from auditgate.override import OverrideKind
-from auditgate.packs import default_gates_for_policy
-from auditgate.risk import RiskAssessment, RiskBand, aggregate
-from auditgate.store import Store
+from upholdr.action import Action
+from upholdr.config import Policy
+from upholdr.decision import Decision, PolicyLevel, Verdict
+from upholdr.gate import Axis, Gate, GateResult, Severity
+from upholdr.override import OverrideKind
+from upholdr.packs import default_gates_for_policy
+from upholdr.risk import RiskAssessment, RiskBand, aggregate
+from upholdr.store import Store
 
 
 def category_key(action: Action) -> str:
@@ -115,11 +115,11 @@ class Governor:
         """Govern a live call at its replay-derived category level.
 
         This is the executor-facing bridge used by M8/MCP. It routes the incoming
-        action through the same replay path used by ``auditgate replay`` by
+        action through the same replay path used by ``upholdr replay`` by
         appending the action to the persisted event stream in memory, taking the
         final replay decision, then persisting an equivalent ledger row.
         """
-        from auditgate.replay import replay
+        from upholdr.replay import replay
 
         event = _event_for(action)
         replayed = replay([*self.store.replay_events(), event], self.policy)

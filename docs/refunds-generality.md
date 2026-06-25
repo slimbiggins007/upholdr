@@ -1,6 +1,6 @@
 # M7 — refunds: the domain-agnostic generality proof
 
-Thesis: AuditGate's engine — the earned-autonomy ladder, deterministic replay, the
+Thesis: Upholdr's engine — the earned-autonomy ladder, deterministic replay, the
 sealed ledger, the operator report — is **not** access/data-specific. The same
 machinery governs a financial domain. M7 proves it with a tiny refunds example.
 
@@ -44,7 +44,7 @@ Pack selection is **policy-declared**:
 pack: refunds
 ```
 
-This keeps `auditgate replay --db --policy`, `auditgate report --db --policy`,
+This keeps `upholdr replay --db --policy`, `upholdr report --db --policy`,
 and `Governor.for_policy(...)` self-describing. Existing policies omit `pack` and
 default to `access_data`.
 

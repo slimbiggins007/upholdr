@@ -1,6 +1,6 @@
-"""AuditGate — a governor for risky AI/agent tool calls with a tamper-evident audit trail.
+"""Upholdr — a governor for risky AI/agent tool calls with a tamper-evident audit trail.
 
-AuditGate governs tool calls; it never connects to SaaS systems. It is the control
+Upholdr governs tool calls; it never connects to SaaS systems. It is the control
 layer that decides what an agent may do automatically, what needs human approval,
 and what is only logged — never an integration/iPaaS platform.
 

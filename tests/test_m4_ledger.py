@@ -22,11 +22,11 @@ from pathlib import Path
 
 import pytest
 
-from auditgate.action import Action
-from auditgate.config import load_policy
-from auditgate.governor import Governor
-from auditgate.packs.access_data import default_gates
-from auditgate.store import Store
+from upholdr.action import Action
+from upholdr.config import load_policy
+from upholdr.governor import Governor
+from upholdr.packs.access_data import default_gates
+from upholdr.store import Store
 
 REPO = Path(__file__).resolve().parents[1]
 POLICY = REPO / "examples" / "policies" / "access_data.policy.yaml"
@@ -68,14 +68,14 @@ def _bypass_triggers_and(db_path: Path, *statements: str) -> None:
 
 
 def test_intact_ledger_verifies(tmp_path: Path) -> None:
-    store = Store(tmp_path / "auditgate.db")
+    store = Store(tmp_path / "upholdr.db")
     _seed(store)
     assert _verify_ok(store) is True
     store.close()
 
 
 def test_ledger_is_append_only(tmp_path: Path) -> None:
-    db = tmp_path / "auditgate.db"
+    db = tmp_path / "upholdr.db"
     store = Store(db)
     _seed(store)
     store.close()
@@ -92,7 +92,7 @@ def test_ledger_is_append_only(tmp_path: Path) -> None:
 
 
 def test_hash_chain_detects_in_place_edit(tmp_path: Path) -> None:
-    db = tmp_path / "auditgate.db"
+    db = tmp_path / "upholdr.db"
     store = Store(db)
     _seed(store)
     store.close()
@@ -103,7 +103,7 @@ def test_hash_chain_detects_in_place_edit(tmp_path: Path) -> None:
 
 
 def test_hash_chain_detects_gate_result_edit(tmp_path: Path) -> None:
-    db = tmp_path / "auditgate.db"
+    db = tmp_path / "upholdr.db"
     store = Store(db)
     _seed(store)
     store.close()
@@ -114,7 +114,7 @@ def test_hash_chain_detects_gate_result_edit(tmp_path: Path) -> None:
 
 
 def test_hash_chain_detects_deletion(tmp_path: Path) -> None:
-    db = tmp_path / "auditgate.db"
+    db = tmp_path / "upholdr.db"
     store = Store(db)
     _seed(store)
     store.close()
@@ -127,7 +127,7 @@ def test_hash_chain_detects_deletion(tmp_path: Path) -> None:
 
 
 def test_hash_chain_detects_tail_truncation(tmp_path: Path) -> None:
-    db = tmp_path / "auditgate.db"
+    db = tmp_path / "upholdr.db"
     store = Store(db)
     _seed(store)
     store.close()

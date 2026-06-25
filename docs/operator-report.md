@@ -6,14 +6,14 @@ something a person (or someone reading the repo) can actually look at. No server
 
 ## Commands
 
-- **`auditgate status --db … --policy …`** — one-screen summary: total
+- **`upholdr status --db … --policy …`** — one-screen summary: total
   evaluations, number of categories, verdict breakdown (auto / suggested /
   reported_only / escalated), override count, and the `verify` result
   (intact / tampered).
-- **`auditgate categories --db … --policy …`** — the promotion-readiness table,
+- **`upholdr categories --db … --policy …`** — the promotion-readiness table,
   one row per category: current level, clean / routine-clean counts, distinct
   sessions, overrides, cooldown remaining.
-- **`auditgate report --db … --policy … --out report.html`** — a static HTML
+- **`upholdr report --db … --policy … --out report.html`** — a static HTML
   operator report: recent decisions, the per-category promotion-readiness table,
   the override / incident log, gate health (verdict distribution), and the ledger
   `verify` status up top.
@@ -22,14 +22,14 @@ something a person (or someone reading the repo) can actually look at. No server
 
 `status` / `categories` / `report` **must derive ladder state by replaying the
 ledger** — `Store.replay_events()` → `replay()` → `final_levels` — the *same*
-derivation `auditgate replay` uses. Do **not** recompute levels independently, or
+derivation `upholdr replay` uses. Do **not** recompute levels independently, or
 the report and the engine can disagree. The report should also surface
 `Store.verify()` so the operator sees tamper-evidence status alongside the data.
 
 ## Two design notes
 
 - **Policy is required at report time.** The ledger doesn't persist thresholds, so
-  these commands take `--policy` (consistent with `auditgate replay --db`). Future
+  these commands take `--policy` (consistent with `upholdr replay --db`). Future
   option: persist a policy hash/snapshot in the ledger so the report is
   self-contained; for now, pass `--policy`.
 - **Escape rendered strings.** The report renders operator- and agent-supplied

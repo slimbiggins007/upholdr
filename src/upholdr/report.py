@@ -6,9 +6,9 @@ from collections import Counter
 from dataclasses import dataclass
 from html import escape
 
-from auditgate.config import Policy
-from auditgate.replay import replay
-from auditgate.store import Store, VerifyResult
+from upholdr.config import Policy
+from upholdr.replay import replay
+from upholdr.store import Store, VerifyResult
 
 
 @dataclass(frozen=True)
@@ -174,7 +174,7 @@ def render_html(snapshot: OperatorSnapshot) -> str:
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>AuditGate Operator Report</title>
+  <title>Upholdr Operator Report</title>
   <style>
     body {{
       color: #172026;
@@ -204,7 +204,7 @@ def render_html(snapshot: OperatorSnapshot) -> str:
   </style>
 </head>
 <body>
-  <h1>AuditGate Operator Report</h1>
+  <h1>Upholdr Operator Report</h1>
   <div class="summary">
     {_metric("Ledger", verify_status)}
     {_metric("Evaluations", snapshot.evaluation_count)}

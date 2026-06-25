@@ -5,15 +5,15 @@
 Please report security issues privately to the maintainer (replace with a real
 contact before publishing). Do not open public issues for security reports.
 
-## What AuditGate's audit trail does and does not guarantee
+## What Upholdr's audit trail does and does not guarantee
 
-AuditGate's ledger is designed to be **tamper-evident, not tamper-proof.**
+Upholdr's ledger is designed to be **tamper-evident, not tamper-proof.**
 
 - **Detects (planned, M4):** in-place edits, tail truncation, and reordering of
   ledger records, via an append-only SQLite schema and a SHA-256 hash chain that
-  `auditgate verify` recomputes from genesis.
+  `upholdr verify` recomputes from genesis.
 - **Does NOT protect against:** an attacker with filesystem or process access can
-  delete or replace the entire database, or run a compromised AuditGate process
+  delete or replace the entire database, or run a compromised Upholdr process
   that writes false records before sealing. The hash chain proves *internal
   consistency*, not authenticity or completeness.
 

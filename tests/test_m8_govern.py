@@ -2,7 +2,7 @@
 
 The MCP proxy governs each tool call through `Governor.govern(action)`: route the
 incoming call at its category's DERIVED ladder level (so a proven routine call can
-auto-execute) and persist it. `govern()` must agree with `auditgate replay` — one
+auto-execute) and persist it. `govern()` must agree with `upholdr replay` — one
 source of truth — so a sequence governed one-by-one yields the same verdicts as
 replaying that sequence in a batch.
 
@@ -15,11 +15,11 @@ from pathlib import Path
 
 import yaml
 
-from auditgate.action import Action
-from auditgate.config import load_policy
-from auditgate.governor import Governor
-from auditgate.replay import replay
-from auditgate.store import Store
+from upholdr.action import Action
+from upholdr.config import load_policy
+from upholdr.governor import Governor
+from upholdr.replay import replay
+from upholdr.store import Store
 
 _SAFE_TOOL = {
     "safe.read": {

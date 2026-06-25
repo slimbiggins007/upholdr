@@ -1,4 +1,4 @@
-# MCP proxy sample policy. AuditGate governs tool calls; the backing MCP server
+# MCP proxy sample policy. Upholdr governs tool calls; the backing MCP server
 # still owns the actual tool implementation.
 
 tools:

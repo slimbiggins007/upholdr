@@ -1,17 +1,17 @@
 """Access/data gate-pack.
 
-AuditGate governs declared tool calls; it never connects to SaaS systems. The
+Upholdr governs declared tool calls; it never connects to SaaS systems. The
 stateless gates in this pack score one action from its shape, declared tool
-descriptor, and parameters. Stateful novelty is derived in ``auditgate.replay``.
+descriptor, and parameters. Stateful novelty is derived in ``upholdr.replay``.
 """
 
 from __future__ import annotations
 
 import re
 
-from auditgate.action import Action
-from auditgate.config import UNKNOWN_TOOL, Policy
-from auditgate.gate import Axis, Gate, GateResult, Severity
+from upholdr.action import Action
+from upholdr.config import UNKNOWN_TOOL, Policy
+from upholdr.gate import Axis, Gate, GateResult, Severity
 
 _IRREVERSIBLE_WORDS = {
     "delete",
@@ -253,7 +253,7 @@ class BlastRadiusGate(Gate):
 
 
 def default_gates() -> list[Gate]:
-    """The access/data gates AuditGate runs by default."""
+    """The access/data gates Upholdr runs by default."""
     return [
         ActionShapeGate(),
         DataConfidenceGate(),

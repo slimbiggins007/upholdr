@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "auditgate"
+name = "upholdr"
 version = "0.0.1"
-description = "A governor for risky AI/agent tool calls with a tamper-evident audit trail. AuditGate governs tool calls; it never connects to SaaS systems."
+description = "A governor for risky AI/agent tool calls with a tamper-evident audit trail. Upholdr governs tool calls; it never connects to SaaS systems."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -21,14 +21,14 @@ dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.10", "types-PyYAML>=6.0"]
 mcp = ["mcp>=1.0"]
 
 [project.scripts]
-auditgate = "auditgate.cli:app"
+upholdr = "upholdr.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/slimbiggins007/auditgate"
-Issues = "https://github.com/slimbiggins007/auditgate/issues"
+Homepage = "https://github.com/slimbiggins007/upholdr"
+Issues = "https://github.com/slimbiggins007/upholdr/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/auditgate"]
+packages = ["src/upholdr"]
 
 [tool.ruff]
 line-length = 100
@@ -40,5 +40,5 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.mypy]
 python_version = "3.10"
 mypy_path = "src"
-files = ["src/auditgate", "tests"]
+files = ["src/upholdr", "tests"]
 ignore_missing_imports = true

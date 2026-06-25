@@ -46,7 +46,7 @@ change novelty.
 ## Recipes (config + data + docs on the same engine — no new engine code)
 
 - `examples/agentic_bi/` — the README hero: an agent reads business systems and
-  sends outputs; AuditGate decides what's automatic, what needs approval, what's
+  sends outputs; Upholdr decides what's automatic, what needs approval, what's
   logged. **Scaffolded now** (runs today on the M4 engine; gets richer per-action
   nuance once the gates land).
 - `examples/refunds/` — tiny generality proof (financial refund approvals). **TODO.**
@@ -65,5 +65,5 @@ change novelty.
 ## Scope guardrail
 
 Still no connectors — the gates read *declared* descriptor metadata and action
-params, never the live system. AuditGate governs tool calls; it never connects to
+params, never the live system. Upholdr governs tool calls; it never connects to
 SaaS systems.

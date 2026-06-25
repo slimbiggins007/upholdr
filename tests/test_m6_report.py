@@ -1,7 +1,7 @@
 """M6 contract (RED until the operator surface lands) — status / categories / report.
 
 Pins BEHAVIOR: the new CLI commands exist, exit 0, and surface the ledger's
-DERIVED ladder state (the same state `auditgate replay` produces — single source of
+DERIVED ladder state (the same state `upholdr replay` produces — single source of
 truth); `report` writes a static HTML file containing the categories and their
 levels. Layout and wording are the implementer's choice — these assert the data is
 present, not how it looks.
@@ -15,12 +15,12 @@ from pathlib import Path
 import yaml
 from typer.testing import CliRunner
 
-from auditgate.action import Action
-from auditgate.cli import app
-from auditgate.config import load_policy
-from auditgate.governor import Governor
-from auditgate.packs.access_data import default_gates
-from auditgate.store import Store
+from upholdr.action import Action
+from upholdr.cli import app
+from upholdr.config import load_policy
+from upholdr.governor import Governor
+from upholdr.packs.access_data import default_gates
+from upholdr.store import Store
 
 runner = CliRunner()
 
@@ -54,7 +54,7 @@ def _seed(db: Path, policy_path: Path, n: int) -> None:
 
 
 def test_status_summarizes_ledger(tmp_path: Path) -> None:
-    db = tmp_path / "auditgate.db"
+    db = tmp_path / "upholdr.db"
     pol = _policy(tmp_path)
     _seed(db, pol, n=5)
 
@@ -65,7 +65,7 @@ def test_status_summarizes_ledger(tmp_path: Path) -> None:
 
 
 def test_categories_shows_derived_level(tmp_path: Path) -> None:
-    db = tmp_path / "auditgate.db"
+    db = tmp_path / "upholdr.db"
     pol = _policy(tmp_path)
     _seed(db, pol, n=8)  # drives read.metrics:safe.read to auto
 
@@ -77,7 +77,7 @@ def test_categories_shows_derived_level(tmp_path: Path) -> None:
 
 
 def test_report_writes_static_html_with_derived_state(tmp_path: Path) -> None:
-    db = tmp_path / "auditgate.db"
+    db = tmp_path / "upholdr.db"
     pol = _policy(tmp_path)
     _seed(db, pol, n=8)
     out = tmp_path / "report.html"
@@ -96,7 +96,7 @@ def test_report_writes_static_html_with_derived_state(tmp_path: Path) -> None:
 
 
 def test_report_escapes_rendered_ledger_strings(tmp_path: Path) -> None:
-    db = tmp_path / "auditgate.db"
+    db = tmp_path / "upholdr.db"
     pol = _policy(tmp_path)
     store = Store(db)
     gov = Governor(default_gates(), store, load_policy(pol))

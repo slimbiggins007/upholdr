@@ -1,16 +1,16 @@
 """Refunds gate-pack.
 
-Refunds prove AuditGate's engine is not access/data-specific. The pack keeps the
+Refunds prove Upholdr's engine is not access/data-specific. The pack keeps the
 shared shape, target, and tool-registry checks, then scores refund-specific
 amount risk.
 """
 
 from __future__ import annotations
 
-from auditgate.action import Action
-from auditgate.config import Policy
-from auditgate.gate import Axis, Gate, GateResult, Severity
-from auditgate.packs.access_data import (
+from upholdr.action import Action
+from upholdr.config import Policy
+from upholdr.gate import Axis, Gate, GateResult, Severity
+from upholdr.packs.access_data import (
     ActionShapeGate,
     DataConfidenceGate,
     ToolRegistryGate,

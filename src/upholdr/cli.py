@@ -1,13 +1,13 @@
-"""AuditGate CLI.
+"""Upholdr CLI.
 
 Implemented:
-  auditgate evaluate   ingest a single action and append one decision row
-  auditgate override   record operator feedback for a ledger decision
-  auditgate replay     deterministic replay over an action log
-  auditgate verify     validate the ledger hash chain
-  auditgate status     M6  per-category ladder state
-  auditgate categories M6  derived category levels
-  auditgate report     M6  static HTML operator report
+  upholdr evaluate   ingest a single action and append one decision row
+  upholdr override   record operator feedback for a ledger decision
+  upholdr replay     deterministic replay over an action log
+  upholdr verify     validate the ledger hash chain
+  upholdr status     M6  per-category ladder state
+  upholdr categories M6  derived category levels
+  upholdr report     M6  static HTML operator report
 """
 
 from __future__ import annotations
@@ -18,26 +18,26 @@ from typing import Annotated, Any
 
 import typer
 
-from auditgate.action import Action
-from auditgate.config import load_policy
-from auditgate.governor import Governor
-from auditgate.override import OverrideKind
-from auditgate.replay import ReplayResult
-from auditgate.replay import replay as run_replay
-from auditgate.report import (
+from upholdr.action import Action
+from upholdr.config import load_policy
+from upholdr.governor import Governor
+from upholdr.override import OverrideKind
+from upholdr.replay import ReplayResult
+from upholdr.replay import replay as run_replay
+from upholdr.report import (
     OperatorSnapshot,
     build_snapshot,
     categories_payload,
     render_html,
     status_payload,
 )
-from auditgate.store import Store
+from upholdr.store import Store
 
 app = typer.Typer(
     add_completion=False,
     help=(
-        "AuditGate — govern risky agent tool calls. "
-        "AuditGate governs tool calls; it never connects to SaaS systems."
+        "Upholdr — govern risky agent tool calls. "
+        "Upholdr governs tool calls; it never connects to SaaS systems."
     ),
 )
 
@@ -45,7 +45,7 @@ app = typer.Typer(
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _SAMPLE_ACTIONS = _REPO_ROOT / "examples" / "access_actions.jsonl"
 _SAMPLE_POLICY = _REPO_ROOT / "examples" / "policies" / "access_data.policy.yaml"
-_DEFAULT_DB = Path("auditgate.db")
+_DEFAULT_DB = Path("upholdr.db")
 
 # Fallback if the sample files are not on disk (e.g. installed as a wheel).
 _BUILTIN_ACTION: dict[str, Any] = {
@@ -114,7 +114,7 @@ def _snapshot_for(db: Path, policy: Path | None) -> OperatorSnapshot:
 
 @app.callback()
 def _main() -> None:
-    """AuditGate — govern risky agent tool calls (it never connects to SaaS systems)."""
+    """Upholdr — govern risky agent tool calls (it never connects to SaaS systems)."""
     # Present so commands stay named subcommands.
 
 

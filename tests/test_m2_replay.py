@@ -13,11 +13,11 @@ arrive later purely as a cache. This keeps the determinism proof simple:
 --------------------------------------------------------------------------------
 CONTRACT the implementation must satisfy:
 
-    auditgate.replay.replay(events, policy) -> result
+    upholdr.replay.replay(events, policy) -> result
 
       events : list[dict]               raw action records; each MAY carry an
                                         optional "ts" (ISO-8601 string)
-      policy : auditgate.config.Policy  tool registry + ladder thresholds under
+      policy : upholdr.config.Policy  tool registry + ladder thresholds under
                                         policy.raw["ladder"]
 
       result.decisions    : ordered list, one entry per action event. Override
@@ -52,7 +52,7 @@ from pathlib import Path
 
 import yaml
 
-from auditgate.config import load_policy
+from upholdr.config import load_policy
 
 REPO = Path(__file__).resolve().parents[1]
 EXAMPLE_ACTIONS = REPO / "examples" / "access_actions.jsonl"
@@ -102,7 +102,7 @@ def _decision_seq(result):
 
 
 def _run_replay(events, policy):
-    from auditgate.replay import replay  # type: ignore  # M2 deliverable
+    from upholdr.replay import replay  # type: ignore  # M2 deliverable
 
     return replay(events, policy)
 

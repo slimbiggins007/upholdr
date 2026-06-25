@@ -3,9 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
-from auditgate.action import Action
-from auditgate.gate import GateResult
-from auditgate.risk import RiskAssessment
+from upholdr.action import Action
+from upholdr.gate import GateResult
+from upholdr.risk import RiskAssessment
 
 
 class Verdict(str, Enum):

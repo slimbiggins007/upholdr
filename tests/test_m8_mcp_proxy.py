@@ -11,10 +11,10 @@ from typing import Any
 
 import yaml
 
-from auditgate.config import load_policy
-from auditgate.governor import Governor
-from auditgate.mcp.proxy import GovernedToolProxy, action_from_tool_call
-from auditgate.store import Store
+from upholdr.config import load_policy
+from upholdr.governor import Governor
+from upholdr.mcp.proxy import GovernedToolProxy, action_from_tool_call
+from upholdr.store import Store
 
 _SAFE_TOOL = {
     "safe.read": {
@@ -54,7 +54,7 @@ def test_action_from_tool_call_preserves_target_and_params() -> None:
 
 def test_proxy_does_not_forward_before_auto(tmp_path: Path) -> None:
     policy = load_policy(_policy(tmp_path))
-    gov = Governor.for_policy(store=Store(tmp_path / "auditgate.db"), policy=policy)
+    gov = Governor.for_policy(store=Store(tmp_path / "upholdr.db"), policy=policy)
     forwarded: list[tuple[str, dict[str, Any]]] = []
 
     def forwarder(name: str, args: Mapping[str, Any]) -> dict[str, bool]:
@@ -75,7 +75,7 @@ def test_proxy_does_not_forward_before_auto(tmp_path: Path) -> None:
 
 def test_proxy_forwards_after_auto_but_holds_novel(tmp_path: Path) -> None:
     policy = load_policy(_policy(tmp_path))
-    gov = Governor.for_policy(store=Store(tmp_path / "auditgate.db"), policy=policy)
+    gov = Governor.for_policy(store=Store(tmp_path / "upholdr.db"), policy=policy)
     forwarded: list[tuple[str, dict[str, Any]]] = []
 
     def forwarder(name: str, args: Mapping[str, Any]) -> dict[str, bool]:

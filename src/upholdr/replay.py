@@ -15,14 +15,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from auditgate.action import Action
-from auditgate.config import LadderConfig, Policy
-from auditgate.decision import PolicyLevel, Verdict
-from auditgate.gate import Axis, GateResult, Severity
-from auditgate.governor import category_key, route
-from auditgate.override import DEMOTING_OVERRIDE_KINDS, OverrideKind, parse_override_kind
-from auditgate.packs import default_gates_for_policy
-from auditgate.risk import RiskAssessment, RiskBand, aggregate
+from upholdr.action import Action
+from upholdr.config import LadderConfig, Policy
+from upholdr.decision import PolicyLevel, Verdict
+from upholdr.gate import Axis, GateResult, Severity
+from upholdr.governor import category_key, route
+from upholdr.override import DEMOTING_OVERRIDE_KINDS, OverrideKind, parse_override_kind
+from upholdr.packs import default_gates_for_policy
+from upholdr.risk import RiskAssessment, RiskBand, aggregate
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,6 @@
 # Recipe: refunds (generality proof)
 
-Same engine, a different domain. AuditGate doesn't know what a "refund" is — it
+Same engine, a different domain. Upholdr doesn't know what a "refund" is — it
 governs the tool calls, earns autonomy per category, and keeps receipts, exactly as
 it does for access/data.
 
@@ -18,7 +18,7 @@ settle into familiarity while a new customer stands out.
 ## Run it
 
 ```bash
-auditgate replay examples/refunds/actions.jsonl --policy examples/refunds/policy.yaml
+upholdr replay examples/refunds/actions.jsonl --policy examples/refunds/policy.yaml
 ```
 
 ## Status

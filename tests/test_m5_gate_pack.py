@@ -25,8 +25,8 @@ from pathlib import Path
 
 import yaml
 
-from auditgate.config import load_policy
-from auditgate.replay import replay
+from upholdr.config import load_policy
+from upholdr.replay import replay
 
 # A low-default-risk tool, so the per-action gates are what create risk variation.
 _GRANT_TOOL = {
@@ -119,7 +119,7 @@ def test_high_blast_radius_action_escalates(tmp_path: Path) -> None:
 
 def test_missing_required_field_fails_closed(tmp_path: Path) -> None:
     policy = load_policy(_write_policy(tmp_path, _GRANT_TOOL, _NO_CLIMB_LADDER))
-    # No target: AuditGate cannot assess what is being acted on. The exact required
+    # No target: Upholdr cannot assess what is being acted on. The exact required
     # field set is the gate's design; this pins "missing a needed field -> fail closed".
     incomplete = {
         "type": "grant.access", "tool": "iam.grant",

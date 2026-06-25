@@ -1,8 +1,8 @@
-# agentic_bi — AuditGate governs an agent that reads business systems and sends
-# outputs. The agent can read and act; AuditGate decides what runs automatically,
+# agentic_bi — Upholdr governs an agent that reads business systems and sends
+# outputs. The agent can read and act; Upholdr decides what runs automatically,
 # what needs approval, and what is only logged.
 #
-# AuditGate governs tool calls; it never connects to SaaS systems. The `tools:`
+# Upholdr governs tool calls; it never connects to SaaS systems. The `tools:`
 # registry is DECLARATIVE metadata only — data_class is declared by you, not
 # detected. An unregistered tool fails closed.
 

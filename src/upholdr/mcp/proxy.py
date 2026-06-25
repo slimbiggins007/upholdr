@@ -1,8 +1,8 @@
 """Thin MCP proxy helpers.
 
-AuditGate governs MCP tool calls; it does not implement or connect to the tools.
+Upholdr governs MCP tool calls; it does not implement or connect to the tools.
 The optional SDK layer can adapt these helpers to a real MCP server. The core
-module stays SDK-free so ``auditgate`` does not require MCP at install time.
+module stays SDK-free so ``upholdr`` does not require MCP at install time.
 """
 
 from __future__ import annotations
@@ -11,9 +11,9 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from auditgate.action import Action
-from auditgate.decision import Decision, Verdict
-from auditgate.governor import Governor
+from upholdr.action import Action
+from upholdr.decision import Decision, Verdict
+from upholdr.governor import Governor
 
 ToolForwarder = Callable[[str, Mapping[str, Any]], object]
 
@@ -36,7 +36,7 @@ def action_from_tool_call(
     target_key: str = "target",
     session_id: str = "mcp",
 ) -> Action:
-    """Map an MCP ``tools/call`` request to an AuditGate ``Action``."""
+    """Map an MCP ``tools/call`` request to an Upholdr ``Action``."""
     params = dict(arguments or {})
     raw_target = params.get(target_key, name)
     target = str(raw_target)

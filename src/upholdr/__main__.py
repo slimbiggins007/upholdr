@@ -1,4 +1,4 @@
-from auditgate.cli import app
+from upholdr.cli import app
 
 if __name__ == "__main__":
     app()

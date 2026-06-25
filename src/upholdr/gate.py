@@ -6,8 +6,8 @@ from enum import Enum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from auditgate.action import Action
-    from auditgate.config import Policy
+    from upholdr.action import Action
+    from upholdr.config import Policy
 
 
 class Axis(str, Enum):

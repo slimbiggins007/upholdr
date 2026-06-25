@@ -14,8 +14,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from auditgate.decision import Decision
-from auditgate.override import OverrideKind, parse_override_kind
+from upholdr.decision import Decision
+from upholdr.override import OverrideKind, parse_override_kind
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS ledger_seq (
@@ -78,38 +78,38 @@ CREATE TRIGGER IF NOT EXISTS evaluations_no_update
 BEFORE UPDATE ON evaluations
 WHEN OLD.record_hash IS NOT NULL
 BEGIN
-    SELECT RAISE(ABORT, 'auditgate ledger is append-only');
+    SELECT RAISE(ABORT, 'upholdr ledger is append-only');
 END;
 
 CREATE TRIGGER IF NOT EXISTS evaluations_no_delete
 BEFORE DELETE ON evaluations
 BEGIN
-    SELECT RAISE(ABORT, 'auditgate ledger is append-only');
+    SELECT RAISE(ABORT, 'upholdr ledger is append-only');
 END;
 
 CREATE TRIGGER IF NOT EXISTS gate_results_no_update
 BEFORE UPDATE ON gate_results
 BEGIN
-    SELECT RAISE(ABORT, 'auditgate ledger is append-only');
+    SELECT RAISE(ABORT, 'upholdr ledger is append-only');
 END;
 
 CREATE TRIGGER IF NOT EXISTS gate_results_no_delete
 BEFORE DELETE ON gate_results
 BEGIN
-    SELECT RAISE(ABORT, 'auditgate ledger is append-only');
+    SELECT RAISE(ABORT, 'upholdr ledger is append-only');
 END;
 
 CREATE TRIGGER IF NOT EXISTS overrides_no_update
 BEFORE UPDATE ON overrides
 WHEN OLD.record_hash IS NOT NULL
 BEGIN
-    SELECT RAISE(ABORT, 'auditgate ledger is append-only');
+    SELECT RAISE(ABORT, 'upholdr ledger is append-only');
 END;
 
 CREATE TRIGGER IF NOT EXISTS overrides_no_delete
 BEFORE DELETE ON overrides
 BEGIN
-    SELECT RAISE(ABORT, 'auditgate ledger is append-only');
+    SELECT RAISE(ABORT, 'upholdr ledger is append-only');
 END;
 """
 
@@ -133,7 +133,7 @@ def _utcnow_iso() -> str:
 
 
 class Store:
-    def __init__(self, db_path: str | Path = "auditgate.db") -> None:
+    def __init__(self, db_path: str | Path = "upholdr.db") -> None:
         self.db_path = str(db_path)
         self._conn = sqlite3.connect(self.db_path)
         self._conn.row_factory = sqlite3.Row

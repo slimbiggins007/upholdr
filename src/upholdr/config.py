@@ -6,7 +6,7 @@ from typing import Any
 
 import yaml
 
-from auditgate.gate import Severity
+from upholdr.gate import Severity
 
 _SEV_ALIASES: dict[str, Severity] = {
     "none": Severity.NONE,
@@ -25,7 +25,7 @@ def parse_severity(value: Any, default: Severity = Severity.LOW) -> Severity:
 
 @dataclass(frozen=True)
 class ToolDescriptor:
-    """Declarative metadata about a tool. AuditGate reads this to judge risk; it
+    """Declarative metadata about a tool. Upholdr reads this to judge risk; it
     NEVER uses it to call the tool. ``data_class`` is declared by the operator,
     not detected — mislabeling it is a governance gap the operator owns.
     """

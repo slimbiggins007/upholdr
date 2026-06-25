@@ -1,13 +1,13 @@
 # Recipe: agentic BI
 
 **The pitch, made concrete:** your agent can read business systems and send
-outputs — but AuditGate decides what it may do **automatically**, what needs
+outputs — but Upholdr decides what it may do **automatically**, what needs
 **human approval**, and what is only **logged**, and it keeps a tamper-evident
 receipt for every call.
 
-AuditGate governs the tool calls; it never connects to Shopify, HubSpot, Slack, or
+Upholdr governs the tool calls; it never connects to Shopify, HubSpot, Slack, or
 anything else. You (or an aggregator like MCP / Composio) bring the tools — this
-recipe just declares them and lets AuditGate govern.
+recipe just declares them and lets Upholdr govern.
 
 ## The tools this agent can touch
 
@@ -27,7 +27,7 @@ clean evidence that earns `suggest` and eventually `auto`.
 ## Run it
 
 ```bash
-auditgate replay examples/agentic_bi/actions.jsonl \
+upholdr replay examples/agentic_bi/actions.jsonl \
   --policy examples/agentic_bi/policy.yaml
 ```
 

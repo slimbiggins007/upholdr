@@ -2,12 +2,12 @@
 
 from pathlib import Path
 
-from auditgate.action import Action
-from auditgate.config import load_policy
-from auditgate.decision import Verdict
-from auditgate.governor import Governor
-from auditgate.packs.access_data import default_gates
-from auditgate.store import Store
+from upholdr.action import Action
+from upholdr.config import load_policy
+from upholdr.decision import Verdict
+from upholdr.governor import Governor
+from upholdr.packs.access_data import default_gates
+from upholdr.store import Store
 
 REPO = Path(__file__).resolve().parents[1]
 POLICY = REPO / "examples" / "policies" / "access_data.policy.yaml"
