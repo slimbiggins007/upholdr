@@ -15,6 +15,8 @@ All notable changes to this project are documented here.
   only routine actions; elevated risk is capped at suggest.
 - Derived per-category ladder state: `report_only -> suggest -> auto` from the
   ordered event log + policy thresholds, with no categories table in M2.
+- Elevated categories can earn `suggest` after clean evidence but cannot unlock
+  `executed_auto`; auto promotion requires routine clean evidence.
 - Golden replay contract tests covering determinism, ladder climb, auto ceiling,
   and event-sourced timestamps.
 - Tiny ladder demo: `examples/ladder_actions.jsonl` +

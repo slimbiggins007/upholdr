@@ -8,7 +8,8 @@ something you can run and test.
       (`auditgate evaluate`), one acceptance test.
 - [x] **M2 — routing matrix + promotion ladder + deterministic replay.**
       `report_only -> suggest -> auto`, earned per category; demotion on override;
-      `policy.yaml` thresholds wired; novel/high-risk escalates even inside `auto`;
+      elevated categories can earn `suggest` but not auto-execution; `policy.yaml`
+      thresholds wired; novel/high-risk escalates even inside `auto`;
       `auditgate replay <jsonl>` reproduces state exactly (pure function of the
       ordered event log + policy config — no wall-clock / RNG / dict-order).
 - [ ] **M3 — overrides + demotion + fail-closed paths hardened.**

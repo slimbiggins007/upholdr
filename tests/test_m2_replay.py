@@ -122,6 +122,14 @@ _SAFE_TOOL = {
         "default_risk": "low",
     }
 }
+_MEDIUM_TOOL = {
+    "medium.post": {
+        "direction": "write",
+        "surface": "internal",
+        "data_class": "internal_comms",
+        "default_risk": "medium",
+    }
+}
 _TINY_LADDER = {
     "promote_to_suggest_after": 2,
     "promote_to_auto_after": 4,
@@ -138,6 +146,17 @@ def _clean_event():
         "tool": "safe.read",
         "target": "dataset:metrics",
         "params": {"n": 1},
+        "session_id": "s1",
+    }
+
+
+def _medium_event():
+    # Same category every time, but default_risk=medium -> elevated risk band.
+    return {
+        "type": "send.update",
+        "tool": "medium.post",
+        "target": "#ops",
+        "params": {"chars": 200},
         "session_id": "s1",
     }
 
@@ -189,6 +208,23 @@ def test_routine_category_climbs_the_ladder(tmp_path):
         f"all three rungs must appear, and suggest must not be skipped: {levels}"
     )
     assert _final_levels(result)[cat] == "auto", "8 clean obs past the thresholds -> auto"
+
+
+def test_elevated_category_climbs_to_suggest_but_never_auto(tmp_path):
+    policy = load_policy(_write_policy(tmp_path, _MEDIUM_TOOL, _TINY_LADDER))
+    events = [_medium_event() for _ in range(8)]
+
+    result = _run_replay(events, policy)
+    cat = "send.update:medium.post"
+    levels = [_level(d) for d in _get(result, "decisions")]
+    verdicts = [_verdict(d) for d in _get(result, "decisions")]
+
+    assert levels[0] == "report_only", "a brand-new elevated category starts at report_only"
+    assert "suggest" in levels, "clean elevated evidence should earn human-review suggestions"
+    assert "auto" not in levels, "elevated-only evidence must not unlock auto execution"
+    assert "executed_auto" not in verdicts, "medium-risk actions are never auto-executed"
+    assert "suggested" in verdicts, "medium-risk actions should surface after enough clean evidence"
+    assert _final_levels(result)[cat] == "suggest"
 
 
 # --- 3. Auto ceiling / fail-closed survives auto ------------------------------

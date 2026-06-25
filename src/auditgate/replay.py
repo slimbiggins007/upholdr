@@ -45,6 +45,7 @@ class ReplayResult:
 @dataclass
 class _CategoryEvidence:
     clean_count: int = 0
+    routine_clean_count: int = 0
     distinct_sessions: set[str] = field(default_factory=set)
     overrides: int = 0
 
@@ -100,7 +101,7 @@ def _level_for(state: _CategoryEvidence, ladder: LadderConfig) -> PolicyLevel:
         return PolicyLevel.REPORT_ONLY
     if len(state.distinct_sessions) < ladder.min_distinct_sessions:
         return PolicyLevel.REPORT_ONLY
-    if state.clean_count >= ladder.promote_to_auto_after:
+    if state.routine_clean_count >= ladder.promote_to_auto_after:
         return PolicyLevel.AUTO
     if state.clean_count >= ladder.promote_to_suggest_after:
         return PolicyLevel.SUGGEST
@@ -121,9 +122,11 @@ def _update_state(
             state.distinct_sessions.clear()
         return
 
-    if _is_clean_routine_observation(risk):
+    if _is_clean_observation(risk):
         state.clean_count += 1
         state.distinct_sessions.add(action.session_id)
+        if risk.band is RiskBand.ROUTINE:
+            state.routine_clean_count += 1
 
 
 def _event_has_override(raw: Mapping[str, Any]) -> bool:
@@ -133,9 +136,9 @@ def _event_has_override(raw: Mapping[str, Any]) -> bool:
     return str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
-def _is_clean_routine_observation(risk: RiskAssessment) -> bool:
+def _is_clean_observation(risk: RiskAssessment) -> bool:
     return (
-        risk.band is RiskBand.ROUTINE
+        risk.band is not RiskBand.HIGH
         and not risk.blocking_fail
         and not risk.data_incomplete
     )

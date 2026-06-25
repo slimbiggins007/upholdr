@@ -37,6 +37,10 @@ M2 adds deterministic replay and a derived per-category ladder:
 
     ordered action log + policy config  ->  decisions + final category state
 
+Clean routine observations can promote a category all the way to `auto`. Clean
+elevated observations can promote a category to `suggest`, but they do not unlock
+auto-execution; high-risk or fail-closed observations stay escalated.
+
 Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)):
 override workflows and harder fail-closed paths (M3), hash-chain ledger sealing +
 `verify` (M4), the full access/data gate-pack and the `agentic_bi` recipe (M5),
