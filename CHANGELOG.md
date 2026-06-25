@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [0.0.1] — M1 + M2 + M3 (unreleased)
+## [0.0.1] — M1 + M2 + M3 + M4 (unreleased)
 
 ### Added
 - Project skeleton, packaging (`pyproject.toml`, src layout), CI, Apache-2.0 license.
@@ -32,9 +32,11 @@ All notable changes to this project are documented here.
   clean-observation cooldown instead of a permanent zero-overrides lock.
 - Hardened fail-closed paths for malformed actions with missing required action
   type, even when the tool itself is registered.
+- M4 tamper-evident ledger: shared monotonic sequence across evaluations and
+  overrides, SHA-256 hash chain, append-only SQLite triggers, and
+  `auditgate verify`.
 
 ### Reserved for later milestones (see `docs/ROADMAP.md`)
-- Hash-chain ledger sealing + `verify` (M4).
 - Full access/data gate-pack + `agentic_bi` recipe (M5); tiny refunds generality example (M7).
 - Operator report + extended CLI (M6).
 - Thin MCP proxy (M8).

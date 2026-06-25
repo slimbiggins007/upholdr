@@ -14,8 +14,8 @@ AuditGate gives an agent **graduated autonomy**: an action starts in `report_onl
 `suggest` and finally `auto` only after it accumulates clean, logged evidence —
 **per risk category, never globally.** Novel or high-risk actions are escalated even
 inside an otherwise-automated category, and the engine **fails closed** when data is
-missing or a tool is unknown. The audit trail is the product — a SQLite ledger today;
-tamper-evident sealing lands in M4.
+missing or a tool is unknown. The audit trail is the product — a SQLite ledger
+sealed by a tamper-evident hash chain.
 
 ## How it compares
 
@@ -27,7 +27,7 @@ tamper-evident sealing lands in M4.
 - **vs human-in-the-loop libraries** — those ask forever; AuditGate's point is to
   ask *less* over time, with receipts to justify it.
 
-## Status: M3 (overrides + cooldown demotion)
+## Status: M4 (tamper-evident ledger)
 
 This repo implements the M1 end-to-end slice:
 
@@ -46,8 +46,8 @@ locking the category forever. Persisted evaluations and overrides can be exporte
 as a deterministic replay log, so operator feedback feeds the same derived ladder.
 
 Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)):
-hash-chain ledger sealing + `verify` (M4), the full access/data gate-pack and the
-`agentic_bi` recipe (M5), the operator report (M6), and the MCP proxy (M8).
+the full access/data gate-pack and the `agentic_bi` recipe (M5), the operator
+report (M6), and the MCP proxy (M8).
 
 ## Quickstart
 
@@ -72,6 +72,9 @@ auditgate override 1 \
 auditgate replay \
   --db ./auditgate.db \
   --policy examples/policies/access_data.policy.yaml
+
+# Verify the ledger hash chain:
+auditgate verify --db ./auditgate.db
 
 # Replay a log deterministically and watch one category climb the ladder:
 auditgate replay \

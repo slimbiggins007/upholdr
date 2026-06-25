@@ -16,7 +16,7 @@ something you can run and test.
       feedback; `reject` / `reverse` demote with a clean-observation cooldown
       instead of a permanent zero-overrides lock; persisted overrides feed the
       derived replay ladder; malformed actions fail closed.
-- [ ] **M4 — tamper-evident ledger.** Hash chain + append-only triggers +
+- [x] **M4 — tamper-evident ledger.** Hash chain + append-only triggers +
       `auditgate verify`. Finalize `docs/threat-model.md` first.
 - [ ] **M5 — access/data gate-pack** (reversibility / exposure / novelty /
       blast-radius / data-confidence) **+ `agentic_bi` recipe** (the README hero).

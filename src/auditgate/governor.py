@@ -8,9 +8,7 @@ M2 adds the shared routing matrix used by both single-shot evaluation and replay
 Per-category promotion state is derived in :mod:`auditgate.replay`; there is no
 categories table in M2.
 
-Still reserved:
-
-  * M4: hash-chain ledger sealing + ``verify``.
+Ledger sealing and verification live in :mod:`auditgate.store`.
 """
 
 from __future__ import annotations

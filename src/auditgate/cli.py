@@ -4,10 +4,10 @@ Implemented:
   auditgate evaluate   ingest a single action and append one decision row
   auditgate override   record operator feedback for a ledger decision
   auditgate replay     deterministic replay over an action log
+  auditgate verify     validate the ledger hash chain
 
 Reserved (see docs/ROADMAP.md):
   auditgate status     M6  per-category ladder state
-  auditgate verify     M4  validate the hash chain
   auditgate report     M6  static HTML operator report
 """
 
@@ -195,6 +195,30 @@ def replay(
         events = _load_jsonl(file)
     result = run_replay(events, load_policy(_resolve_policy(policy)))
     typer.echo(json.dumps(_replay_payload(result), indent=2))
+
+
+@app.command()
+def verify(
+    db: Annotated[Path, typer.Option("--db", help="SQLite ledger path.")] = _DEFAULT_DB,
+) -> None:
+    """Verify the SQLite ledger hash chain."""
+    store = Store(db)
+    result = store.verify()
+    store.close()
+    typer.echo(
+        json.dumps(
+            {
+                "ok": result.ok,
+                "checked": result.checked,
+                "first_bad_seq": result.first_bad_seq,
+                "reason": result.reason,
+                "ledger": str(db),
+            },
+            indent=2,
+        )
+    )
+    if not result.ok:
+        raise typer.Exit(1)
 
 
 if __name__ == "__main__":

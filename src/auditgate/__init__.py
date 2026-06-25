@@ -4,14 +4,15 @@ AuditGate governs tool calls; it never connects to SaaS systems. It is the contr
 layer that decides what an agent may do automatically, what needs human approval,
 and what is only logged — never an integration/iPaaS platform.
 
-This package currently implements the **M1-M3** slices:
+This package currently implements the **M1-M4** slices:
 
     Action -> Gate(s) -> Decision -> SQLite ledger row
     ordered action log + policy config -> decisions + final category state
     operator override -> persisted feedback + cooldown demotion
+    ledger append -> monotonic sequence + SHA-256 hash-chain seal
 
 See ``docs/ROADMAP.md`` for what is deliberately reserved for later milestones
-(hash-chain sealing, the full gate-pack, operator reports, and the MCP proxy).
+(the full gate-pack, operator reports, and the MCP proxy).
 """
 
 __version__ = "0.0.1"

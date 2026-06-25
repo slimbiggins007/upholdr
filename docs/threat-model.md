@@ -1,8 +1,8 @@
 # AuditGate threat model
 
-> Scope: the M4 tamper-evident ledger. This document is written **before** the
-> chaining code so the claims and the implementation agree. Underselling here is
-> the credible move — AuditGate's ledger is **tamper-evident, not tamper-proof.**
+> Scope: the M4 tamper-evident ledger. The claims here are deliberately narrower
+> than the implementation could be marketed. Underselling here is the credible
+> move — AuditGate's ledger is **tamper-evident, not tamper-proof.**
 
 ## Asset
 

@@ -1,4 +1,4 @@
-"""M4 contract (RED until implemented) — the tamper-evident ledger.
+"""M4 contract — the tamper-evident ledger.
 
 Pins the observable M4 behavior:
 
@@ -11,8 +11,8 @@ Internal layout — the column names for the chain (`prev_hash`/`record_hash`), 
 monotonic append-sequence, and the trigger names — is the implementer's choice.
 These tests pin *behavior*, not schema, so they stay implementation-agnostic.
 
-Until M4 lands they fail for the right reasons: `Store.verify()` does not exist
-and the append-only triggers are not created yet.
+These tests pin the sealed-ledger behavior and protect the chain construction
+from regression.
 """
 
 import sqlite3
@@ -43,8 +43,10 @@ def _seed(store: Store) -> None:
 
 
 def _verify_ok(store: Store) -> bool:
-    result = store.verify()  # type: ignore[attr-defined]  # M4 deliverable
-    return getattr(result, "ok", result)
+    result = store.verify()
+    if isinstance(result, bool):
+        return result
+    return bool(result.ok)
 
 
 def _bypass_triggers_and(db_path: Path, *statements: str) -> None:
