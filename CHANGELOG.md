@@ -24,6 +24,10 @@ All notable changes to this project are documented here.
 - One acceptance test proving the loop and the fail-closed path.
 - M3 override workflow: `governor.override(...)`, `auditgate override`, and a
   SQLite `overrides` ledger table for operator feedback.
+- Persisted evaluations + overrides export to the same deterministic replay event
+  stream, closing the loop between `auditgate override` and derived ladder state.
+- CLI: `auditgate replay --db` replays persisted evaluations + overrides from a
+  SQLite ledger.
 - Demoting override kinds (`reject`, `reverse`) reset promotion counters and use a
   clean-observation cooldown instead of a permanent zero-overrides lock.
 - Hardened fail-closed paths for malformed actions with missing required action

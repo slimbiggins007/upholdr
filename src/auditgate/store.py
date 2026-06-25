@@ -163,5 +163,76 @@ class Store:
             "SELECT * FROM overrides ORDER BY id DESC LIMIT 1"
         ).fetchone()
 
+    def replay_events(self) -> list[dict[str, object]]:
+        """Export persisted evaluations + overrides as a deterministic replay log.
+
+        M3 keeps ``replay`` pure: it consumes event dictionaries and does not read
+        SQLite directly. This method is the bridge from the persisted ledger to
+        that pure replay input. The sequence is deterministic: events are ordered
+        by recorded timestamp, then kind, then table-local id.
+        """
+        rows = self._conn.execute(
+            """
+            SELECT
+                'action' AS event_kind,
+                e.ts AS ts,
+                e.id AS event_id,
+                e.action_type AS action_type,
+                e.tool AS tool,
+                e.target AS target,
+                e.params_json AS params_json,
+                e.session_id AS session_id,
+                e.category_key AS category_key,
+                NULL AS override_kind,
+                NULL AS operator,
+                NULL AS override_reason
+            FROM evaluations e
+            UNION ALL
+            SELECT
+                'override' AS event_kind,
+                o.ts AS ts,
+                o.id AS event_id,
+                e.action_type AS action_type,
+                e.tool AS tool,
+                e.target AS target,
+                e.params_json AS params_json,
+                e.session_id AS session_id,
+                e.category_key AS category_key,
+                o.kind AS override_kind,
+                o.operator AS operator,
+                o.reason AS override_reason
+            FROM overrides o
+            JOIN evaluations e ON e.id = o.evaluation_id
+            ORDER BY ts, event_kind, event_id
+            """
+        ).fetchall()
+
+        events: list[dict[str, object]] = []
+        for row in rows:
+            if row["event_kind"] == "override":
+                events.append(
+                    {
+                        "event": "override",
+                        "ts": row["ts"],
+                        "category": row["category_key"],
+                        "override_kind": row["override_kind"],
+                        "operator": row["operator"],
+                        "reason": row["override_reason"],
+                    }
+                )
+                continue
+            params = json.loads(str(row["params_json"]))
+            events.append(
+                {
+                    "ts": row["ts"],
+                    "type": row["action_type"],
+                    "tool": row["tool"],
+                    "target": row["target"],
+                    "params": params,
+                    "session_id": row["session_id"],
+                }
+            )
+        return events
+
     def close(self) -> None:
         self._conn.close()

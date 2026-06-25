@@ -67,6 +67,12 @@ def replay(events: Sequence[Mapping[str, Any]], policy: Policy) -> ReplayResult:
     gates = default_gates()
 
     for idx, raw in enumerate(events):
+        if _is_override_event(raw):
+            cat = str(raw["category"])
+            state = states.setdefault(cat, _CategoryEvidence())
+            _update_state(state, None, raw, None, ladder)
+            continue
+
         action = Action.from_dict(raw)
         cat = category_key(action)
         state = states.setdefault(cat, _CategoryEvidence())
@@ -112,9 +118,9 @@ def _level_for(state: _CategoryEvidence, ladder: LadderConfig) -> PolicyLevel:
 
 def _update_state(
     state: _CategoryEvidence,
-    action: Action,
+    action: Action | None,
     raw: Mapping[str, Any],
-    risk: RiskAssessment,
+    risk: RiskAssessment | None,
     ladder: LadderConfig,
 ) -> None:
     override_kind = _override_kind(raw)
@@ -125,6 +131,9 @@ def _update_state(
             state.routine_clean_count = 0
             state.distinct_sessions.clear()
             state.cooldown_remaining = ladder.demotion_cooldown_clean_after
+        return
+
+    if action is None or risk is None:
         return
 
     if _is_clean_observation(risk):
@@ -143,6 +152,10 @@ def _override_kind(raw: Mapping[str, Any]) -> OverrideKind | None:
     if value is True:
         return OverrideKind.REJECT
     return parse_override_kind(str(value))
+
+
+def _is_override_event(raw: Mapping[str, Any]) -> bool:
+    return raw.get("event") == "override" or raw.get("kind") == "override"
 
 
 def _is_clean_observation(risk: RiskAssessment) -> bool:

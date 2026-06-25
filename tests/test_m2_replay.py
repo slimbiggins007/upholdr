@@ -20,7 +20,9 @@ CONTRACT the implementation must satisfy:
       policy : auditgate.config.Policy  tool registry + ladder thresholds under
                                         policy.raw["ladder"]
 
-      result.decisions    : ordered list, one entry per event, each exposing
+      result.decisions    : ordered list, one entry per action event. Override
+                            events mutate category state but do not create action
+                            decisions. Each decision exposes
                             (attribute OR dict key):
                               - "verdict"      Verdict | str  (executed_auto /
                                                suggested / reported_only /

@@ -42,7 +42,8 @@ elevated observations can promote a category to `suggest`, but they do not unloc
 auto-execution; high-risk or fail-closed observations stay escalated. Operator
 overrides are recorded in the ledger and demoting override kinds (`reject` /
 `reverse`) reset promotion counters with a clean-observation cooldown rather than
-locking the category forever.
+locking the category forever. Persisted evaluations and overrides can be exported
+as a deterministic replay log, so operator feedback feeds the same derived ladder.
 
 Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)):
 hash-chain ledger sealing + `verify` (M4), the full access/data gate-pack and the
@@ -66,6 +67,11 @@ auditgate override 1 \
   --operator alice@example.com \
   --reason "wrong data range" \
   --db ./auditgate.db
+
+# Replay persisted evaluations + overrides from the ledger:
+auditgate replay \
+  --db ./auditgate.db \
+  --policy examples/policies/access_data.policy.yaml
 
 # Replay a log deterministically and watch one category climb the ladder:
 auditgate replay \

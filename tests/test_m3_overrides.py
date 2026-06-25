@@ -74,6 +74,41 @@ def test_governor_override_persists_operator_feedback(tmp_path: Path) -> None:
     store.close()
 
 
+def test_persisted_override_feeds_replay_ladder(tmp_path: Path) -> None:
+    policy = load_policy(_write_policy(tmp_path, _SAFE_TOOL, _TINY_LADDER))
+    store = Store(tmp_path / "auditgate.db")
+    gov = Governor(default_gates(), store, policy)
+    category = "read.metrics:safe.read"
+
+    last_decision_id = None
+    for _ in range(4):
+        decision = gov.evaluate(Action.from_dict(_clean_event()))
+        last_decision_id = decision.evaluation_id
+    assert replay(store.replay_events(), policy).final_levels[category].value == "auto"
+
+    gov.override(
+        last_decision_id,
+        kind="reject",
+        operator="alice@example.com",
+        reason="bad automated read",
+    )
+
+    events = store.replay_events()
+    assert [e.get("event", "action") for e in events] == [
+        "action",
+        "action",
+        "action",
+        "action",
+        "override",
+    ]
+    result = replay(events, policy)
+
+    assert result.final_levels[category].value == "report_only", (
+        "persisted operator overrides must feed the same derived ladder used by replay"
+    )
+    store.close()
+
+
 def test_demoting_override_uses_cooldown_not_permanent_lock(tmp_path: Path) -> None:
     policy = load_policy(_write_policy(tmp_path, _SAFE_TOOL, _TINY_LADDER))
     category = "read.metrics:safe.read"

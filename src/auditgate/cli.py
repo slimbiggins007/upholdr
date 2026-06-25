@@ -181,9 +181,19 @@ def replay(
     policy: Annotated[
         Path | None, typer.Option("--policy", help="policy.yaml with the tool registry.")
     ] = None,
+    db: Annotated[
+        Path | None,
+        typer.Option("--db", help="Replay persisted evaluations + overrides from a SQLite ledger."),
+    ] = None,
 ) -> None:
-    """Replay an ordered action log and print decisions + final category levels."""
-    result = run_replay(_load_jsonl(file), load_policy(_resolve_policy(policy)))
+    """Replay an ordered JSONL log or persisted SQLite ledger."""
+    if db is not None:
+        store = Store(db)
+        events = store.replay_events()
+        store.close()
+    else:
+        events = _load_jsonl(file)
+    result = run_replay(events, load_policy(_resolve_policy(policy)))
     typer.echo(json.dumps(_replay_payload(result), indent=2))
 
 

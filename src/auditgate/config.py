@@ -61,9 +61,6 @@ class LadderConfig:
     promote_to_auto_after: int = 25
     min_distinct_sessions: int = 3
     demotion_cooldown_clean_after: int = 3
-    # Deprecated compatibility knob: M3 uses cooldown/decay instead of a permanent
-    # "zero overrides forever" lock.
-    require_zero_overrides: bool = False
     demote_on_override: bool = True
 
 
@@ -105,10 +102,6 @@ class Policy:
             demotion_cooldown_clean_after=_as_int(
                 raw_ladder.get("demotion_cooldown_clean_after"),
                 defaults.demotion_cooldown_clean_after,
-            ),
-            require_zero_overrides=_as_bool(
-                raw_ladder.get("require_zero_overrides"),
-                defaults.require_zero_overrides,
             ),
             demote_on_override=_as_bool(
                 raw_ladder.get("demote_on_override"),

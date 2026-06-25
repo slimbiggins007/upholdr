@@ -14,7 +14,8 @@ something you can run and test.
 - [x] **M3 — overrides + demotion + fail-closed paths hardened.**
       `governor.override(...)` and `auditgate override` persist operator
       feedback; `reject` / `reverse` demote with a clean-observation cooldown
-      instead of a permanent zero-overrides lock; malformed actions fail closed.
+      instead of a permanent zero-overrides lock; persisted overrides feed the
+      derived replay ladder; malformed actions fail closed.
 - [ ] **M4 — tamper-evident ledger.** Hash chain + append-only triggers +
       `auditgate verify`. Finalize `docs/threat-model.md` first.
 - [ ] **M5 — access/data gate-pack** (reversibility / exposure / novelty /
