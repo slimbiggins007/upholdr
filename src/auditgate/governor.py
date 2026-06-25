@@ -18,6 +18,7 @@ from auditgate.config import Policy
 from auditgate.decision import Decision, PolicyLevel, Verdict
 from auditgate.gate import Gate, GateResult
 from auditgate.override import OverrideKind
+from auditgate.packs import default_gates_for_policy
 from auditgate.risk import RiskAssessment, RiskBand, aggregate
 from auditgate.store import Store
 
@@ -67,13 +68,23 @@ def route(
 class Governor:
     def __init__(
         self,
-        gates: list[Gate],
+        gates: list[Gate] | None,
         store: Store,
         policy: Policy | None = None,
     ) -> None:
-        self.gates = gates
         self.store = store
         self.policy = policy or Policy()
+        self.gates = gates if gates is not None else default_gates_for_policy(self.policy)
+
+    @classmethod
+    def for_policy(
+        cls,
+        store: Store,
+        policy: Policy | None = None,
+    ) -> Governor:
+        """Construct a governor using the policy-declared gate-pack."""
+        resolved_policy = policy or Policy()
+        return cls(None, store, resolved_policy)
 
     def evaluate(self, action: Action) -> Decision:
         """Run the gates, assess risk, decide, and append one ledger row."""

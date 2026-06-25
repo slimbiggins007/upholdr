@@ -27,7 +27,7 @@ sealed by a tamper-evident hash chain.
 - **vs human-in-the-loop libraries** — those ask forever; AuditGate's point is to
   ask *less* over time, with receipts to justify it.
 
-## Status: M6 (operator report)
+## Status: M7 (refunds generality proof)
 
 This repo implements the M1 end-to-end slice:
 
@@ -47,11 +47,12 @@ as a deterministic replay log, so operator feedback feeds the same derived ladde
 M5 adds the access/data gate-pack (data-confidence, reversibility, exposure,
 blast-radius, and evidence-layer novelty). M6 adds the operator surface:
 `auditgate status`, `auditgate categories`, and a static HTML report that renders
-the same replay-derived ladder state plus ledger verification status.
+the same replay-derived ladder state plus ledger verification status. M7 adds
+policy-declared gate-pack selection and a `refunds` pack that scores refund amount,
+proving the engine is not tied to the access/data domain.
 
 Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)):
-the tiny refunds generality example (M7), the MCP proxy (M8), and release polish
-(M9).
+the MCP proxy (M8) and release polish (M9).
 
 ## Quickstart
 
@@ -100,6 +101,11 @@ auditgate replay \
   examples/ladder_actions.jsonl \
   --policy examples/policies/tiny_ladder.policy.yaml
 
+# Replay the refunds generality proof:
+auditgate replay \
+  examples/refunds/actions.jsonl \
+  --policy examples/refunds/policy.yaml
+
 pytest -q
 ```
 
@@ -124,6 +130,13 @@ tools:
 
 `data_class` is **declared by you, not detected** — mislabeling it is a governance
 gap you own. An unregistered tool is treated as worst-case and fails closed.
+
+Policies may also select a domain gate-pack. If omitted, AuditGate uses
+`access_data`; the refunds recipe uses `pack: refunds`:
+
+```yaml
+pack: refunds
+```
 
 ## License & security
 

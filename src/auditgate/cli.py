@@ -22,7 +22,6 @@ from auditgate.action import Action
 from auditgate.config import load_policy
 from auditgate.governor import Governor
 from auditgate.override import OverrideKind
-from auditgate.packs.access_data import default_gates
 from auditgate.replay import ReplayResult
 from auditgate.replay import replay as run_replay
 from auditgate.report import (
@@ -134,11 +133,8 @@ def evaluate(
 ) -> None:
     """Ingest a single action, evaluate it, and append one decision row to the ledger."""
     raw = _resolve_action(action_json, file)
-    gov = Governor(
-        gates=default_gates(),
-        store=Store(db),
-        policy=load_policy(_resolve_policy(policy)),
-    )
+    loaded_policy = load_policy(_resolve_policy(policy))
+    gov = Governor.for_policy(store=Store(db), policy=loaded_policy)
     decision = gov.evaluate(Action.from_dict(raw))
     gov.store.close()
 

@@ -1,12 +1,11 @@
 # refunds — proving AuditGate's engine governs a NON access/data domain unchanged.
 # AuditGate governs tool calls; it never connects to SaaS systems.
 #
-# NOTE: amount-aware escalation needs the M7 refunds gate-pack (an AmountGate). On
-# the current access/data engine, `amount` is ignored, so a large refund will
-# auto-approve once the category earns auto — exactly the gap M7 closes. See
-# docs/refunds-generality.md.
+# `pack: refunds` selects the M7 refunds gate-pack, where AmountGate sees refund
+# amount directly. Small familiar refunds can earn auto; large refunds still
+# escalate. See docs/refunds-generality.md.
 
-# pack: refunds          # (M7, option B) select the refunds gate-pack
+pack: refunds
 
 tools:
   payments.approve_refund:

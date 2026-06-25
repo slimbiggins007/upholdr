@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [0.0.1] — M1 + M2 + M3 + M4 + M5 + M6 (unreleased)
+## [0.0.1] — M1 + M2 + M3 + M4 + M5 + M6 + M7 (unreleased)
 
 ### Added
 - Project skeleton, packaging (`pyproject.toml`, src layout), CI, Apache-2.0 license.
@@ -45,7 +45,11 @@ All notable changes to this project are documented here.
   same ledger replay path as `auditgate replay`.
 - Static HTML operator report with escaped ledger content and ledger verification
   status surfaced at the top.
+- M7 policy-declared gate-pack selection (`pack: ...`) with `access_data` as the
+  default pack and a new `refunds` pack.
+- Refunds generality recipe: small familiar refunds can earn `auto`, large refunds
+  escalate by amount even in an auto category, and new customers are surfaced by
+  novelty.
 
 ### Reserved for later milestones (see `docs/ROADMAP.md`)
-- Tiny refunds generality example (M7).
 - Thin MCP proxy (M8).

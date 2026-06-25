@@ -21,7 +21,7 @@ from auditgate.decision import PolicyLevel, Verdict
 from auditgate.gate import Axis, GateResult, Severity
 from auditgate.governor import category_key, route
 from auditgate.override import DEMOTING_OVERRIDE_KINDS, OverrideKind, parse_override_kind
-from auditgate.packs.access_data import default_gates
+from auditgate.packs import default_gates_for_policy
 from auditgate.risk import RiskAssessment, RiskBand, aggregate
 
 
@@ -80,7 +80,7 @@ def replay(events: Sequence[Mapping[str, Any]], policy: Policy) -> ReplayResult:
     ladder = policy.ladder()
     states: dict[str, _CategoryEvidence] = {}
     decisions: list[ReplayDecision] = []
-    gates = default_gates()
+    gates = default_gates_for_policy(policy)
 
     for idx, raw in enumerate(events):
         if _is_override_event(raw):

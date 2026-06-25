@@ -81,6 +81,17 @@ class Policy:
             return None
         return self.tools.get(tool)
 
+    def pack(self) -> str:
+        raw_pack = str(self.raw.get("pack", "access_data")).strip().lower()
+        aliases = {
+            "access": "access_data",
+            "access-data": "access_data",
+            "access_data": "access_data",
+            "refund": "refunds",
+            "refunds": "refunds",
+        }
+        return aliases.get(raw_pack, raw_pack)
+
     def ladder(self) -> LadderConfig:
         raw_ladder = self.raw.get("ladder") or {}
         if not isinstance(raw_ladder, dict):

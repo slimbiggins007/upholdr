@@ -7,13 +7,13 @@ machinery governs a financial domain. M7 proves it with a tiny refunds example.
 The refunds domain is a *good* generality test precisely because it stresses two
 spots that are currently tuned for access/data.
 
-## Friction 1 — `replay()` hardcodes the access/data pack
+## Friction 1 — `replay()` hardcoded the access/data pack
 
-`replay()` calls `packs.access_data.default_gates()` directly. So today a refund is
-scored by reversibility-by-verb, blast-by-wildcard scope, etc. — gates that mean
-nothing for a refund. To govern refunds *on their own terms*, the gate-pack has to
-be **selectable**. That's the real generality-enabling change, and it's a coupling
-worth removing anyway (it also matters for M8/MCP).
+Before M7, `replay()` called `packs.access_data.default_gates()` directly. So a
+refund was scored by reversibility-by-verb, blast-by-wildcard scope, etc. — gates
+that mean nothing for a refund. M7 removes that coupling: policies can declare a
+gate-pack with `pack: refunds`, and replay/governor/report paths resolve the pack
+from policy.
 
 ## Friction 2 — novelty keys on `target`, so map the domain's repeating identity to it
 
@@ -25,38 +25,34 @@ customer) in `target`, and keep per-event specifics (`order_id`, `amount`) as
 params. Then refunds for a known customer become familiar; a new customer is novel.
 (This recipe already does that — see `examples/refunds/`.)
 
-## The fork — decide this first; it sets M7's size
+## Decision: tiny refunds pack + selectable gates
 
-- **(A) Recipe on the existing engine.** Refunds governed by tool `default_risk` +
-  novelty + data_confidence. Truly tiny (config + data + README, no code). But
-  **shallow**: `amount` is invisible, so a $9,500 refund and a $9 refund score the
-  same — and once the category earns auto, the big one **auto-approves**. That
-  undercuts the whole pitch. (The recipe smoke shows exactly this today.)
-- **(B) Tiny refunds pack + selectable gates.** A small `packs/refunds.py` with an
-  `AmountGate` (refund amount → tiered severity) and a refund-reversibility
-  baseline, selected per policy; `replay()` / the report use the chosen pack
-  instead of hardcoding access/data. Slightly more than "tiny," but it's the honest
-  proof: a large or novel refund escalates even in an auto category; a small,
-  familiar one is auto-approved.
+M7 takes the honest path: a small `packs/refunds.py` with an `AmountGate`
+(refund amount -> tiered severity) and a refund-action baseline, selected per
+policy. This is slightly more than "recipe only," but it proves the actual
+governance claim:
 
-**Recommendation: (B).** (A) doesn't actually tell a refund story — the one risk
-that matters (amount) can't be seen. (B) is still small (one gate plus making the
-pack pluggable), and the pluggability is real architectural value beyond refunds.
+- a small familiar refund can earn `auto`,
+- a large refund escalates even when the category is already `auto`,
+- a new-customer refund is surfaced by novelty.
 
-## Design decision for (B): how is the pack selected?
+## Pack selection
 
-- **policy-declared** — `pack: refunds` in the policy; `replay()` / `Governor` /
-  `build_snapshot` resolve the pack from it. Keeps the CLI `replay --db --policy`
-  surface unchanged and self-describing. *(My lean.)*
-- **passed-in** — `replay(events, policy, gates=...)`; `Governor` already takes
-  `gates`, so this is consistent but pushes pack choice to the call site.
+Pack selection is **policy-declared**:
 
-Pick one — it shapes the red tests, which I'll write once you decide.
+```yaml
+pack: refunds
+```
+
+This keeps `auditgate replay --db --policy`, `auditgate report --db --policy`,
+and `Governor.for_policy(...)` self-describing. Existing policies omit `pack` and
+default to `access_data`.
 
 ## What ships in M7 (under B)
 
-- `packs/refunds.py`: `AmountGate` (+ refund-reversibility baseline), `default_gates()`.
-- Pack selection wired into `replay()` and `report.build_snapshot()`.
-- `examples/refunds/` recipe (scaffolded now).
+- `packs/refunds.py`: `AmountGate` (+ refund-action baseline), `default_gates()`.
+- Pack selection wired into replay, CLI evaluation, `Governor.for_policy(...)`, and
+  report snapshots through replay.
+- `examples/refunds/` recipe.
 - Tests: a small familiar refund earns auto; a large refund escalates even at auto;
   a new-customer refund is surfaced (novelty).

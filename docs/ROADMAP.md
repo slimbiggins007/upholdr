@@ -21,7 +21,9 @@ something you can run and test.
 - [x] **M5 — access/data gate-pack** (reversibility / exposure / novelty /
       blast-radius / data-confidence) **+ `agentic_bi` recipe** (the README hero).
 - [x] **M6 — operator report (static HTML) + CLI** (`status`, `categories`, `report`).
-- [ ] **M7 — refunds generality example.**
+- [x] **M7 — refunds generality example.** Policy-declared `pack: refunds`,
+      amount-aware refund gate-pack, and a recipe proving the engine is not
+      access/data-specific.
 - [ ] **M8 — thin MCP proxy** governing a sample MCP server's tool calls.
 - [ ] **M9 — packaging, release provenance, docs polish.**
 

@@ -23,7 +23,7 @@ auditgate replay examples/refunds/actions.jsonl --policy examples/refunds/policy
 
 ## Status
 
-Amount-aware escalation needs the **M7 refunds gate-pack** (an `AmountGate`). On the
-current access/data engine, `amount` is ignored — so the $9,500 refund auto-approves
-once the category reaches auto. That gap is the point of M7; see
-[`docs/refunds-generality.md`](../../docs/refunds-generality.md).
+This recipe uses `pack: refunds`, which selects the M7 refunds gate-pack. Small
+familiar refunds can earn `auto`; the $9,500 refund still escalates because
+`AmountGate` sees the amount; and the new customer refund is surfaced by novelty.
+See [`docs/refunds-generality.md`](../../docs/refunds-generality.md).
