@@ -1,0 +1,50 @@
+# agentic_bi — AuditGate governs an agent that reads business systems and sends
+# outputs. The agent can read and act; AuditGate decides what runs automatically,
+# what needs approval, and what is only logged.
+#
+# AuditGate governs tool calls; it never connects to SaaS systems. The `tools:`
+# registry is DECLARATIVE metadata only — data_class is declared by you, not
+# detected. An unregistered tool fails closed.
+
+tools:
+  google_sheets.read:
+    direction: read
+    surface: internal
+    data_class: internal_metrics
+    default_risk: low
+
+  shopify.orders_read:
+    direction: read
+    surface: internal
+    data_class: customer_pii
+    default_risk: medium
+
+  hubspot.contacts_export:
+    direction: read
+    surface: internal
+    data_class: customer_pii
+    default_risk: high
+
+  drive.read_folder:
+    direction: read
+    surface: internal
+    data_class: confidential
+    default_risk: medium
+
+  slack.post_message:
+    direction: write
+    surface: internal
+    data_class: internal_comms
+    default_risk: medium
+
+  email.send_external:
+    direction: write
+    surface: external
+    data_class: outbound_report
+    default_risk: high
+
+ladder:
+  promote_to_suggest_after: 5
+  promote_to_auto_after: 15
+  min_distinct_sessions: 2
+  demotion_cooldown_clean_after: 3
