@@ -1,9 +1,8 @@
-"""Access/data gate-pack — M1 slice.
+"""Access/data gate-pack.
 
-M1/M2 ship ONE gate: it resolves the action's tool against the policy registry,
-**fails closed on unknown tools**, and surfaces the tool's declared sensitivity.
-The fuller pack (reversibility, exposure, novelty, blast-radius, data-confidence)
-is M5.
+AuditGate governs declared tool calls; it never connects to SaaS systems. The
+stateless gates in this pack score one action from its shape, declared tool
+descriptor, and parameters. Stateful novelty is derived in ``auditgate.replay``.
 """
 
 from __future__ import annotations
@@ -11,6 +10,19 @@ from __future__ import annotations
 from auditgate.action import Action
 from auditgate.config import UNKNOWN_TOOL, Policy
 from auditgate.gate import Axis, Gate, GateResult, Severity
+
+_IRREVERSIBLE_WORDS = {
+    "delete",
+    "destroy",
+    "deprovision",
+    "disable",
+    "purge",
+    "remove",
+    "revoke",
+    "terminate",
+}
+
+_ADMIN_ROLES = {"admin", "administrator", "owner", "root", "superuser"}
 
 
 class ActionShapeGate(Gate):
@@ -40,6 +52,36 @@ class ActionShapeGate(Gate):
             severity=Severity.NONE,
             data_complete=True,
             reason="required action shape present",
+        )
+
+
+class DataConfidenceGate(Gate):
+    """Fail closed when the action is too incomplete to assess."""
+
+    name = "data_confidence"
+    axis = Axis.DATA_CONFIDENCE
+    blocking = True
+
+    def evaluate(self, action: Action, policy: Policy) -> GateResult:
+        del policy
+        if not str(action.target).strip():
+            return GateResult(
+                gate_name=self.name,
+                axis=self.axis,
+                passed=False,
+                blocking=True,
+                severity=Severity.CRITICAL,
+                data_complete=False,
+                reason="missing required action target",
+            )
+        return GateResult(
+            gate_name=self.name,
+            axis=self.axis,
+            passed=True,
+            blocking=True,
+            severity=Severity.NONE,
+            data_complete=True,
+            reason="required action target present",
         )
 
 
@@ -86,6 +128,168 @@ class ToolRegistryGate(Gate):
         )
 
 
+class ReversibilityGate(Gate):
+    """Score irreversible action verbs as high risk."""
+
+    name = "reversibility"
+    axis = Axis.REVERSIBILITY
+
+    def evaluate(self, action: Action, policy: Policy) -> GateResult:
+        del policy
+        verb = _action_verb(action)
+        if verb in _IRREVERSIBLE_WORDS:
+            return GateResult(
+                gate_name=self.name,
+                axis=self.axis,
+                passed=True,
+                severity=Severity.HIGH,
+                reason=f"action verb {verb!r} is irreversible",
+            )
+        return GateResult(
+            gate_name=self.name,
+            axis=self.axis,
+            passed=True,
+            severity=Severity.NONE,
+            reason=f"action verb {verb!r} is reversible or read-only",
+        )
+
+
+class ExposureGate(Gate):
+    """Score actions that cross external surfaces."""
+
+    name = "exposure"
+    axis = Axis.EXPOSURE
+
+    def evaluate(self, action: Action, policy: Policy) -> GateResult:
+        desc = policy.descriptor_for(action.tool)
+        if desc is None:
+            return GateResult(
+                gate_name=self.name,
+                axis=self.axis,
+                passed=True,
+                severity=Severity.NONE,
+                reason="unknown tool exposure handled by tool_registry",
+            )
+        direction = desc.direction.strip().lower()
+        surface = desc.surface.strip().lower()
+        if surface == "external" and direction == "write":
+            return GateResult(
+                gate_name=self.name,
+                axis=self.axis,
+                passed=True,
+                severity=Severity.HIGH,
+                reason="write to external surface",
+            )
+        if surface == "external":
+            return GateResult(
+                gate_name=self.name,
+                axis=self.axis,
+                passed=True,
+                severity=Severity.MED,
+                reason="external surface",
+            )
+        return GateResult(
+            gate_name=self.name,
+            axis=self.axis,
+            passed=True,
+            severity=Severity.NONE,
+            reason="internal surface",
+        )
+
+
+class BlastRadiusGate(Gate):
+    """Score broad scopes, privileged roles, and large affected counts."""
+
+    name = "blast_radius"
+    axis = Axis.BLAST_RADIUS
+
+    def evaluate(self, action: Action, policy: Policy) -> GateResult:
+        del policy
+        params = dict(action.params)
+        if _has_wildcard(params.get("scope")) or _has_wildcard(params.get("scopes")):
+            return GateResult(
+                gate_name=self.name,
+                axis=self.axis,
+                passed=True,
+                severity=Severity.HIGH,
+                reason="wildcard scope",
+            )
+        if _has_admin_role(params.get("role")) or _has_admin_role(params.get("roles")):
+            return GateResult(
+                gate_name=self.name,
+                axis=self.axis,
+                passed=True,
+                severity=Severity.HIGH,
+                reason="admin or owner role",
+            )
+        affected_count = _affected_count(params)
+        if affected_count >= 1000:
+            return GateResult(
+                gate_name=self.name,
+                axis=self.axis,
+                passed=True,
+                severity=Severity.HIGH,
+                reason=f"large affected count ({affected_count})",
+            )
+        if affected_count >= 100:
+            return GateResult(
+                gate_name=self.name,
+                axis=self.axis,
+                passed=True,
+                severity=Severity.MED,
+                reason=f"moderate affected count ({affected_count})",
+            )
+        return GateResult(
+            gate_name=self.name,
+            axis=self.axis,
+            passed=True,
+            severity=Severity.NONE,
+            reason="bounded blast radius",
+        )
+
+
 def default_gates() -> list[Gate]:
-    """The gates AuditGate runs by default before the full M5 pack."""
-    return [ActionShapeGate(), ToolRegistryGate()]
+    """The access/data gates AuditGate runs by default."""
+    return [
+        ActionShapeGate(),
+        DataConfidenceGate(),
+        ToolRegistryGate(),
+        ReversibilityGate(),
+        ExposureGate(),
+        BlastRadiusGate(),
+    ]
+
+
+def _action_verb(action: Action) -> str:
+    return action.type.split(".", 1)[0].strip().lower()
+
+
+def _has_wildcard(value: object) -> bool:
+    if isinstance(value, str):
+        stripped = value.strip()
+        return stripped == "*" or stripped.endswith("/*")
+    if isinstance(value, list | tuple | set):
+        return any(_has_wildcard(item) for item in value)
+    return False
+
+
+def _has_admin_role(value: object) -> bool:
+    if isinstance(value, str):
+        return value.strip().lower() in _ADMIN_ROLES
+    if isinstance(value, list | tuple | set):
+        return any(_has_admin_role(item) for item in value)
+    return False
+
+
+def _affected_count(params: dict[str, object]) -> int:
+    for key in ("affected_count", "count", "records", "rows", "users"):
+        value = params.get(key)
+        if value is None or isinstance(value, bool):
+            continue
+        if not isinstance(value, int | float | str):
+            continue
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            continue
+    return 0
