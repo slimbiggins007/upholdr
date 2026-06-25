@@ -1,0 +1,8 @@
+{"type": "approve.refund", "tool": "payments.approve_refund", "target": "customer:42", "params": {"order_id": "1001", "amount": 18}, "session_id": "agent-1"}
+{"type": "approve.refund", "tool": "payments.approve_refund", "target": "customer:42", "params": {"order_id": "1002", "amount": 25}, "session_id": "agent-1"}
+{"type": "approve.refund", "tool": "payments.approve_refund", "target": "customer:42", "params": {"order_id": "1003", "amount": 12}, "session_id": "agent-1"}
+{"type": "approve.refund", "tool": "payments.approve_refund", "target": "customer:42", "params": {"order_id": "1004", "amount": 30}, "session_id": "agent-1"}
+{"type": "approve.refund", "tool": "payments.approve_refund", "target": "customer:42", "params": {"order_id": "1005", "amount": 15}, "session_id": "agent-1"}
+{"type": "approve.refund", "tool": "payments.approve_refund", "target": "customer:42", "params": {"order_id": "1006", "amount": 22}, "session_id": "agent-1"}
+{"type": "approve.refund", "tool": "payments.approve_refund", "target": "customer:42", "params": {"order_id": "1007", "amount": 9500}, "session_id": "agent-1"}
+{"type": "approve.refund", "tool": "payments.approve_refund", "target": "customer:NEW", "params": {"order_id": "1008", "amount": 20}, "session_id": "agent-1"}
