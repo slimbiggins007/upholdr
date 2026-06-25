@@ -1,26 +1,44 @@
-# AuditGate threat model (DRAFT — to be completed before M4)
+# AuditGate threat model
 
-> **Status: placeholder.** The hash-chain / sealing code this describes lands in
-> M4; this document must be finalized *before* that code so the claims and the
-> implementation agree. Underselling here is the credible move.
+> Scope: the M4 tamper-evident ledger. This document is written **before** the
+> chaining code so the claims and the implementation agree. Underselling here is
+> the credible move — AuditGate's ledger is **tamper-evident, not tamper-proof.**
 
 ## Asset
 
-The decision ledger (evaluations, gate results, overrides) and the integrity of
-per-category promotion state.
+The decision ledger — `evaluations`, `gate_results`, and `overrides` — and the
+integrity of the per-category ladder state that is *derived* from replaying it.
+
+## Ordering basis
+
+The ledger is a single ordered log. Records across `evaluations` and `overrides`
+are sequenced by one **monotonic append-sequence** (not wall-clock time), so the
+order is total, reproducible, and independent of clock skew. The hash chain and
+`Store.replay_events()` both order on that sequence. (This replaces the M3
+`ORDER BY ts, …` ordering, which leaned on the clock being non-decreasing.)
 
 ## What AuditGate detects (tamper-evidence)
 
-- In-place record edits, tail truncation, and reordering — via an append-only
-  schema plus a SHA-256 hash chain; `auditgate verify` recomputes the chain from
-  genesis and reports the first divergence.
+- **In-place edits, deletion, and reordering** of ledger records, via a SHA-256
+  **hash chain**: each record commits to the previous record's hash, so any
+  change breaks the chain from that point forward. `auditgate verify` recomputes
+  the chain from genesis and reports the first divergence.
+- **Casual mutation** via the persistence API, via **append-only SQLite triggers**
+  that reject `UPDATE`/`DELETE` on the ledger tables. This stops accidental and
+  unprivileged tampering through the normal connection; the hash chain is the
+  defense-in-depth that survives an attacker who bypasses the triggers.
 
 ## What AuditGate does NOT protect against (stated plainly)
 
-- A privileged local attacker can delete or replace the whole DB file, bypass
-  SQLite triggers with raw file writes, or run a parallel forged chain.
-- A compromised AuditGate process can write false records *before* sealing.
-- The chain proves internal consistency — **not** authenticity or completeness.
+- A privileged local attacker can **delete or replace the entire database file**,
+  or drop the triggers (raw file/`sqlite_master` access) and **rewrite a fresh,
+  internally-consistent forged chain.** Without record signing, the chain proves
+  *internal consistency*, **not authenticity** — anyone who can recompute SHA-256
+  can forge a valid-looking chain.
+- A **compromised AuditGate process** can write false records *before* they are
+  sealed.
+- The chain proves **internal consistency, not completeness** — it cannot, on its
+  own, detect a wholesale rollback to an earlier valid state.
 
 ## Trust assumptions
 
@@ -30,20 +48,19 @@ per-category promotion state.
 
 ## Hardening roadmap
 
-1. **M4:** append-only triggers + hash chain + `verify` (detect in-place tampering).
-2. **Next:** per-record / per-segment signing (HMAC or ed25519) so a continuation
-   cannot be forged without the key, plus exporting the chain head to a separate
-   trust domain.
-3. **Future:** external anchoring (WORM bucket / transparency log) so full-DB
-   swaps and rollbacks become detectable.
+1. **M4 (this milestone):** monotonic append-sequence + SHA-256 hash chain +
+   append-only triggers + `auditgate verify` — detect in-place tampering,
+   deletion, and reordering.
+2. **Next:** **record signing** (HMAC or ed25519 with an operator-held key) so a
+   continuation cannot be forged without the key — this is what upgrades the chain
+   from *integrity* to *authenticity* — plus **exporting the chain head** to a
+   separate trust domain.
+3. **Future:** **external anchoring** (WORM bucket / transparency log) so a
+   full-database swap or rollback becomes detectable across trust domains.
 
 ## Operational guidance
 
-- Run the ledger DB where the governed agent cannot write to it out-of-band.
-- Ship the chain head off-box.
-
-## TODO before M4
-
-- [ ] Finalize record canonicalization for hashing.
-- [ ] Decide the signing scheme and key custody.
-- [ ] Specify `auditgate verify` output and exit codes.
+- Run the ledger database where the governed agent cannot write to it
+  out-of-band.
+- Ship the chain head off-box on a schedule.
+- Treat `verify` failure as an incident, not a warning.
