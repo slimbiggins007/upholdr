@@ -7,6 +7,8 @@ descriptor, and parameters. Stateful novelty is derived in ``auditgate.replay``.
 
 from __future__ import annotations
 
+import re
+
 from auditgate.action import Action
 from auditgate.config import UNKNOWN_TOOL, Policy
 from auditgate.gate import Axis, Gate, GateResult, Severity
@@ -136,21 +138,23 @@ class ReversibilityGate(Gate):
 
     def evaluate(self, action: Action, policy: Policy) -> GateResult:
         del policy
-        verb = _action_verb(action)
-        if verb in _IRREVERSIBLE_WORDS:
+        verbs = _action_type_tokens(action)
+        irreversible = sorted(verbs & _IRREVERSIBLE_WORDS)
+        if irreversible:
             return GateResult(
                 gate_name=self.name,
                 axis=self.axis,
                 passed=True,
                 severity=Severity.HIGH,
-                reason=f"action verb {verb!r} is irreversible",
+                reason=f"action token {irreversible[0]!r} is irreversible",
             )
+        token_summary = "/".join(sorted(verbs)) or "<missing>"
         return GateResult(
             gate_name=self.name,
             axis=self.axis,
             passed=True,
             severity=Severity.NONE,
-            reason=f"action verb {verb!r} is reversible or read-only",
+            reason=f"action tokens {token_summary!r} are reversible or read-only",
         )
 
 
@@ -260,8 +264,12 @@ def default_gates() -> list[Gate]:
     ]
 
 
-def _action_verb(action: Action) -> str:
-    return action.type.split(".", 1)[0].strip().lower()
+def _action_type_tokens(action: Action) -> set[str]:
+    return {
+        token
+        for token in re.split(r"[^a-zA-Z0-9]+", action.type.lower())
+        if token
+    }
 
 
 def _has_wildcard(value: object) -> bool:

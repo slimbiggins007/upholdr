@@ -78,6 +78,29 @@ def test_irreversible_action_escalates(tmp_path: Path) -> None:
     )
 
 
+def test_irreversible_detection_tokenizes_action_type(tmp_path: Path) -> None:
+    policy = load_policy(_write_policy(tmp_path, _GRANT_TOOL, _NO_CLIMB_LADDER))
+    variants = [
+        "object.delete",
+        "delete_object",
+        "user.revoke",
+    ]
+
+    for action_type in variants:
+        action = {
+            "type": action_type,
+            "tool": "iam.grant",
+            "target": "svc:x",
+            "params": {},
+            "session_id": "s1",
+        }
+        decisions = replay([action, dict(action)], policy).decisions
+        assert decisions[1].verdict.value == "escalated", (
+            f"{action_type!r} should escalate even when the irreversible token is "
+            "not the first dot segment"
+        )
+
+
 def test_high_blast_radius_action_escalates(tmp_path: Path) -> None:
     policy = load_policy(_write_policy(tmp_path, _GRANT_TOOL, _NO_CLIMB_LADDER))
     scoped = {
