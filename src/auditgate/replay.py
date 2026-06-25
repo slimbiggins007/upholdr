@@ -119,6 +119,7 @@ def _update_state(
         state.overrides += 1
         if ladder.demote_on_override:
             state.clean_count = 0
+            state.routine_clean_count = 0
             state.distinct_sessions.clear()
         return
 

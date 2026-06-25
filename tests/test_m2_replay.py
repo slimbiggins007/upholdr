@@ -227,6 +227,24 @@ def test_elevated_category_climbs_to_suggest_but_never_auto(tmp_path):
     assert _final_levels(result)[cat] == "suggest"
 
 
+def test_demoting_override_resets_routine_auto_counter(tmp_path):
+    ladder = {
+        **_TINY_LADDER,
+        "require_zero_overrides": False,
+        "min_distinct_sessions": 0,
+    }
+    policy = load_policy(_write_policy(tmp_path, _SAFE_TOOL, ladder))
+    demoting_override = {**_clean_event(), "override": True}
+    events = [_clean_event() for _ in range(6)] + [demoting_override]
+
+    result = _run_replay(events, policy)
+    cat = "read.metrics:safe.read"
+
+    assert _final_levels(result)[cat] == "report_only", (
+        "demote_on_override must reset all promotion counters, including routine_clean_count"
+    )
+
+
 # --- 3. Auto ceiling / fail-closed survives auto ------------------------------
 def test_unknown_action_escalates_even_when_a_category_is_auto(tmp_path):
     policy = load_policy(_write_policy(tmp_path, _SAFE_TOOL, _TINY_LADDER))
