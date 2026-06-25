@@ -39,6 +39,10 @@ order is total, reproducible, and independent of clock skew. The hash chain and
   sealed.
 - The chain proves **internal consistency, not completeness** — it cannot, on its
   own, detect a wholesale rollback to an earlier valid state.
+- Tail-truncation detection depends on the local `ledger_seq.next_seq` counter.
+  A privileged attacker who truncates the tail and rewrites that counter can make
+  the remaining chain verify. The fix is the planned off-box chain-head export /
+  external anchoring, not a stronger local counter.
 
 ## Trust assumptions
 

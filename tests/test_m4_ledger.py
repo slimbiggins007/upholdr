@@ -5,7 +5,9 @@ Pins the observable M4 behavior:
   * an intact ledger verifies clean,
   * the ledger tables are append-only (UPDATE/DELETE are rejected),
   * a SHA-256 hash chain detects an in-place edit or a deletion even when an
-    attacker drops the append-only triggers first.
+    attacker drops the append-only triggers first,
+  * the chain also covers child gate-result rows and catches tail truncation via
+    the shared append counter.
 
 Internal layout — the column names for the chain (`prev_hash`/`record_hash`), the
 monotonic append-sequence, and the trigger names — is the implementer's choice.
@@ -100,6 +102,17 @@ def test_hash_chain_detects_in_place_edit(tmp_path: Path) -> None:
     assert _verify_ok(Store(db)) is False
 
 
+def test_hash_chain_detects_gate_result_edit(tmp_path: Path) -> None:
+    db = tmp_path / "auditgate.db"
+    store = Store(db)
+    _seed(store)
+    store.close()
+
+    _bypass_triggers_and(db, "UPDATE gate_results SET reason = 'tampered' WHERE id = 1")
+
+    assert _verify_ok(Store(db)) is False
+
+
 def test_hash_chain_detects_deletion(tmp_path: Path) -> None:
     db = tmp_path / "auditgate.db"
     store = Store(db)
@@ -108,6 +121,20 @@ def test_hash_chain_detects_deletion(tmp_path: Path) -> None:
 
     _bypass_triggers_and(
         db, "DELETE FROM evaluations WHERE id = (SELECT MAX(id) FROM evaluations)"
+    )
+
+    assert _verify_ok(Store(db)) is False
+
+
+def test_hash_chain_detects_tail_truncation(tmp_path: Path) -> None:
+    db = tmp_path / "auditgate.db"
+    store = Store(db)
+    _seed(store)
+    store.close()
+
+    _bypass_triggers_and(
+        db,
+        "DELETE FROM overrides WHERE id = (SELECT MAX(id) FROM overrides)",
     )
 
     assert _verify_ok(Store(db)) is False
