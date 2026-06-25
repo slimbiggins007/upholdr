@@ -1,0 +1,32 @@
+# AuditGate roadmap
+
+Build order is "thinnest runnable slice first, then thicken." Every milestone is
+something you can run and test.
+
+- [x] **M1 — skeleton + minimal loop.** `Action -> Gate(s) -> Decision -> SQLite row`.
+      One gate (tool registry; fails closed on unknown tool), one CLI path
+      (`auditgate evaluate`), one acceptance test.
+- [ ] **M2 — routing matrix + promotion ladder + deterministic replay.**
+      `report_only -> suggest -> auto`, earned per category; demotion on override;
+      `policy.yaml` thresholds wired; novel/high-risk escalates even inside `auto`;
+      `auditgate replay <jsonl>` reproduces state exactly (pure function of the
+      ordered event log + policy config — no wall-clock / RNG / dict-order).
+      *Load-bearing — owned deliberately.*
+- [ ] **M3 — overrides + demotion + fail-closed paths hardened.**
+- [ ] **M4 — tamper-evident ledger.** Hash chain + append-only triggers +
+      `auditgate verify`. Finalize `docs/threat-model.md` first.
+- [ ] **M5 — access/data gate-pack** (reversibility / exposure / novelty /
+      blast-radius / data-confidence) **+ `agentic_bi` recipe + tiny refunds example.**
+- [ ] **M6 — operator report (static HTML) + CLI** (`status`, `categories`, `report`).
+- [ ] **M7 — refunds generality example.**
+- [ ] **M8 — thin MCP proxy** governing a sample MCP server's tool calls.
+- [ ] **M9 — packaging, release provenance, docs polish.**
+
+## Scope guardrails
+
+- AuditGate governs tool calls; it **never connects to SaaS systems**. No
+  connectors in core — that's the iPaaS fight (Airbyte / Paragon / Composio).
+  If there's ever traction, wrap *one* aggregator (MCP / Composio / Pipedream)
+  rather than writing integrations.
+- `data_class` is **declared, not detected**.
+- The audit ledger is **tamper-evident, not tamper-proof** (see threat model).

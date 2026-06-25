@@ -1,0 +1,84 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from auditgate.gate import Severity
+
+_SEV_ALIASES: dict[str, Severity] = {
+    "none": Severity.NONE,
+    "low": Severity.LOW,
+    "med": Severity.MED,
+    "medium": Severity.MED,
+    "high": Severity.HIGH,
+    "critical": Severity.CRITICAL,
+    "crit": Severity.CRITICAL,
+}
+
+
+def parse_severity(value: Any, default: Severity = Severity.LOW) -> Severity:
+    return _SEV_ALIASES.get(str(value).strip().lower(), default)
+
+
+@dataclass(frozen=True)
+class ToolDescriptor:
+    """Declarative metadata about a tool. AuditGate reads this to judge risk; it
+    NEVER uses it to call the tool. ``data_class`` is declared by the operator,
+    not detected — mislabeling it is a governance gap the operator owns.
+    """
+
+    tool: str
+    direction: str = "write"        # "read" | "write"
+    surface: str = "internal"       # "internal" | "external"
+    data_class: str = "unspecified"
+    default_risk: Severity = Severity.LOW
+
+
+# The descriptor applied when a tool is NOT in the registry: worst-case on every
+# axis so an unregistered tool always fails closed. (See Policy.descriptor_for.)
+UNKNOWN_TOOL = ToolDescriptor(
+    tool="<unknown>",
+    direction="write",
+    surface="external",
+    data_class="unknown",
+    default_risk=Severity.CRITICAL,
+)
+
+
+@dataclass
+class Policy:
+    """A loaded policy: the tool registry plus raw config kept for later milestones."""
+
+    tools: dict[str, ToolDescriptor] = field(default_factory=dict)
+    # Promotion/demotion thresholds, etc. Parsed but unused until M2.
+    raw: dict[str, Any] = field(default_factory=dict)
+
+    def descriptor_for(self, tool: str | None) -> ToolDescriptor | None:
+        """Return the descriptor for ``tool``, or ``None`` if it is unregistered.
+
+        ``None`` is the signal for "unknown tool" — callers fail closed (M1).
+        """
+        if tool is None:
+            return None
+        return self.tools.get(tool)
+
+
+def load_policy(path: str | Path | None) -> Policy:
+    """Load a policy.yaml. Returns an empty policy when ``path`` is None (zero-config)."""
+    if path is None:
+        return Policy()
+    data = yaml.safe_load(Path(path).read_text()) or {}
+    tools: dict[str, ToolDescriptor] = {}
+    for name, meta in (data.get("tools") or {}).items():
+        meta = meta or {}
+        tools[name] = ToolDescriptor(
+            tool=name,
+            direction=str(meta.get("direction", "write")),
+            surface=str(meta.get("surface", "internal")),
+            data_class=str(meta.get("data_class", "unspecified")),
+            default_risk=parse_severity(meta.get("default_risk", "low")),
+        )
+    return Policy(tools=tools, raw=data)

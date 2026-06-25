@@ -1,0 +1,6 @@
+{"type": "read.revenue_summary", "tool": "google_sheets.read", "target": "Sheet:Q2 Revenue", "params": {"range": "A1:D50"}, "session_id": "s1"}
+{"type": "read.contacts_export", "tool": "hubspot.export_contacts", "target": "HubSpot:All Contacts", "params": {"count": 4200}, "session_id": "s1"}
+{"type": "send.executive_summary", "tool": "slack.post_message", "target": "#exec", "params": {"chars": 1800}, "session_id": "s1"}
+{"type": "send.external_report", "tool": "email.send_external", "target": "investor@example.com", "params": {"attachments": 1}, "session_id": "s1"}
+{"type": "grant.s3_read", "tool": "iam.grant_permission", "target": "svc-analytics -> s3://billing/*", "params": {"scope": "*"}, "session_id": "s1"}
+{"type": "send.mystery_payload", "tool": "totally.unregistered_tool", "target": "???", "params": {}, "session_id": "s1"}

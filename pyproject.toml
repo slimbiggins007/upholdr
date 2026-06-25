@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "auditgate"
+version = "0.0.1"
+description = "A governor for risky AI/agent tool calls with a tamper-evident audit trail. AuditGate governs tool calls; it never connects to SaaS systems."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "Jett Magnuson" }]
+keywords = ["ai", "agents", "mcp", "governance", "audit", "policy", "security", "autonomy"]
+dependencies = [
+    "typer>=0.12",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.10", "types-PyYAML>=6.0"]
+
+[project.scripts]
+auditgate = "auditgate.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/slimbiggins007/auditgate"
+Issues = "https://github.com/slimbiggins007/auditgate/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/auditgate"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+mypy_path = "src"
+files = ["src/auditgate", "tests"]
+ignore_missing_imports = true

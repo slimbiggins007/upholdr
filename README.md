@@ -1,0 +1,80 @@
+# AuditGate
+
+**A governor for risky AI/agent tool calls — with a tamper-evident audit trail.**
+
+> **AuditGate governs tool calls; it never connects to SaaS systems.**
+> It is the control layer that decides what an agent may do automatically, what
+> needs human approval, and what is only logged. It is *not* an integration / iPaaS
+> platform — it never ships connectors and never talks to Shopify, Slack, HubSpot,
+> and so on. You (or an aggregator like MCP / Composio / Pipedream) bring the
+> tools; AuditGate decides what's allowed.
+
+AuditGate gives an agent **graduated autonomy**: an action starts in `report_only`
+(logged, never executed), and a *category* of action earns its way up the ladder to
+`suggest` and finally `auto` only after it accumulates clean, logged evidence —
+**per risk category, never globally.** Novel or high-risk actions are escalated even
+inside an otherwise-automated category, and the engine **fails closed** when data is
+missing or a tool is unknown. The immutable audit trail is the product.
+
+## How it compares
+
+- **vs OPA / Cedar** — those are stateless-per-decision policy engines (allow/deny
+  now). AuditGate adds the *temporal* layer they don't model: autonomy earned
+  across sessions, promotion/demotion evidence, and a reproducible ledger. It can
+  sit *alongside* a policy engine, not replace it.
+- **vs LangSmith / Langfuse** — those *observe* agent runs; AuditGate *gates* them.
+- **vs human-in-the-loop libraries** — those ask forever; AuditGate's point is to
+  ask *less* over time, with receipts to justify it.
+
+## Status: M1 (skeleton + minimal loop)
+
+This repo currently implements the M1 end-to-end slice only:
+
+    Action  ->  Gate(s)  ->  Decision  ->  SQLite ledger row
+
+Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)): the
+routing matrix & promotion/demotion ladder (M2), deterministic replay (M2),
+hash-chain ledger sealing + `verify` (M4), the full access/data gate-pack and the
+`agentic_bi` recipe (M5), the MCP proxy (M8).
+
+## Quickstart
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Evaluate the first sample action against the sample policy; append a ledger row:
+auditgate evaluate \
+  --file examples/access_actions.jsonl \
+  --policy examples/policies/access_data.policy.yaml \
+  --db ./auditgate.db
+
+pytest -q
+```
+
+A known tool resolves to `reported_only` (a new category starts at the bottom of
+the ladder). An **unknown tool fails closed** to `escalated`. Every evaluation is
+written to the SQLite ledger.
+
+## The tool descriptor registry
+
+AuditGate judges risk from *declared* metadata about each tool — never by calling
+it. See [`examples/policies/access_data.policy.yaml`](examples/policies/access_data.policy.yaml):
+
+```yaml
+tools:
+  hubspot.export_contacts:
+    direction: read
+    surface: internal
+    data_class: customer_pii
+    default_risk: high
+```
+
+`data_class` is **declared by you, not detected** — mislabeling it is a governance
+gap you own. An unregistered tool is treated as worst-case and fails closed.
+
+## License & security
+
+Apache-2.0 ([`LICENSE`](LICENSE)). Security policy: [`SECURITY.md`](SECURITY.md).
+Threat model (the ledger is tamper-*evident*, not tamper-*proof*):
+[`docs/threat-model.md`](docs/threat-model.md).

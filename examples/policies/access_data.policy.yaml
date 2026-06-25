@@ -1,0 +1,47 @@
+# AuditGate policy — access/data pack (M1 slice).
+#
+# AuditGate governs tool calls; it never connects to SaaS systems.
+# The `tools:` registry is DECLARATIVE metadata only — AuditGate reads it to judge
+# risk, never to call the tool. `data_class` is declared by you, not detected;
+# mislabeling it is a governance gap you own. A tool that is not listed here is
+# treated as worst-case (write / external / unknown / critical) and fails closed.
+
+# --- Tool descriptor registry ------------------------------------------------
+tools:
+  google_sheets.read:
+    direction: read
+    surface: internal
+    data_class: internal_metrics
+    default_risk: low
+
+  hubspot.export_contacts:
+    direction: read
+    surface: internal
+    data_class: customer_pii
+    default_risk: high
+
+  slack.post_message:
+    direction: write
+    surface: internal
+    data_class: internal_comms
+    default_risk: medium
+
+  email.send_external:
+    direction: write
+    surface: external
+    data_class: outbound_report
+    default_risk: high
+
+  iam.grant_permission:
+    direction: write
+    surface: internal
+    data_class: access_control
+    default_risk: high
+
+# --- Promotion / demotion ladder (M2 — parsed but NOT yet read by the engine) -
+# ladder:
+#   promote_to_suggest_after: 10
+#   promote_to_auto_after: 25
+#   min_distinct_sessions: 3
+#   require_zero_overrides: true
+#   demote_on_override: true
