@@ -25,21 +25,23 @@ Composition needs **no new code**: gates already collapse through
 `GateResult`; the worst one wins. Add them to `packs/access_data.default_gates()`
 alongside the existing two.
 
-## The one design fork — decide this first: where does novelty's state live?
+## Novelty state lives in the evidence layer
 
 Four of the five gates are pure functions of `(action, descriptor)`. **Novelty is
 not** — it needs the history of what a category has already seen, and today
-`Gate.evaluate(action, policy)` is stateless. Two ways:
+`Gate.evaluate(action, policy)` is stateless.
 
-- **(a) Stateful `NoveltyGate`** fed a "seen" set — breaks the stateless gate
-  contract; gates would need a history/context argument.
-- **(b) Compute novelty in the replay/evidence layer** (where per-category state
-  already lives in `_CategoryEvidence`) and feed it into routing, leaving gates
-  pure.
+**Decision:** compute novelty in the replay/evidence layer, where per-category
+state already lives in `_CategoryEvidence`, and feed it into routing without
+widening the gate interface. Gates stay pure.
 
-**Recommend (b):** it keeps gates pure and reuses the state replay already tracks,
-and it composes with the deterministic-replay invariant. This choice shapes the
-gate interface, so settle it before writing the gates.
+Novelty should be based on a deterministic action fingerprint derived from a
+small, explicit field set (for example `target`, principal-like params, and
+scope-like params), using sorted JSON for params so replay remains reproducible.
+No wall-clock, RNG, set iteration, or store reads participate in novelty scoring.
+Single-shot `Governor.evaluate()` continues to route at the ladder floor; replay
+and persisted-ledger replay are the surfaces where derived category history can
+change novelty.
 
 ## Recipes (config + data + docs on the same engine — no new engine code)
 
