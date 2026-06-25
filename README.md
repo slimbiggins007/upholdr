@@ -14,7 +14,8 @@ AuditGate gives an agent **graduated autonomy**: an action starts in `report_onl
 `suggest` and finally `auto` only after it accumulates clean, logged evidence —
 **per risk category, never globally.** Novel or high-risk actions are escalated even
 inside an otherwise-automated category, and the engine **fails closed** when data is
-missing or a tool is unknown. The immutable audit trail is the product.
+missing or a tool is unknown. The audit trail is the product — a SQLite ledger today;
+tamper-evident sealing lands in M4.
 
 ## How it compares
 

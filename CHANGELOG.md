@@ -16,6 +16,6 @@ All notable changes to this project are documented here.
 - Routing matrix + per-category promotion/demotion ladder (M2).
 - Deterministic replay (M2).
 - Hash-chain ledger sealing + `verify` (M4).
-- Full access/data gate-pack + `agentic_bi` recipe + tiny refunds example (M5).
+- Full access/data gate-pack + `agentic_bi` recipe (M5); tiny refunds generality example (M7).
 - Operator report + extended CLI (M6).
 - Thin MCP proxy (M8).
