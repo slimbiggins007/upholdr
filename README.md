@@ -20,112 +20,76 @@ sealed by a tamper-evident hash chain.
 ## How it compares
 
 - **vs OPA / Cedar** — those are stateless-per-decision policy engines (allow/deny
-  now). Upholdr adds the *temporal* layer they don't model: autonomy earned
-  across sessions, promotion/demotion evidence, and a reproducible ledger. It can
-  sit *alongside* a policy engine, not replace it.
+  now). Upholdr adds the *temporal* layer they don't model: autonomy earned across
+  sessions, promotion/demotion evidence, and a reproducible ledger. It can sit
+  *alongside* a policy engine, not replace it.
 - **vs LangSmith / Langfuse** — those *observe* agent runs; Upholdr *gates* them.
-- **vs human-in-the-loop libraries** — those ask forever; Upholdr's point is to
-  ask *less* over time, with receipts to justify it.
+- **vs human-in-the-loop libraries** — those ask forever; Upholdr's point is to ask
+  *less* over time, with receipts to justify it.
 
-## Status: M8 (MCP proxy)
+## What's in the box
 
-This repo implements the M1 end-to-end slice:
-
-    Action  ->  Gate(s)  ->  Decision  ->  SQLite ledger row
-
-M2 adds deterministic replay and a derived per-category ladder:
-
-    ordered action log + policy config  ->  decisions + final category state
-
-Clean routine observations can promote a category all the way to `auto`. Clean
-elevated observations can promote a category to `suggest`, but they do not unlock
-auto-execution; high-risk or fail-closed observations stay escalated. Operator
-overrides are recorded in the ledger and demoting override kinds (`reject` /
-`reverse`) reset promotion counters with a clean-observation cooldown rather than
-locking the category forever. Persisted evaluations and overrides can be exported
-as a deterministic replay log, so operator feedback feeds the same derived ladder.
-M5 adds the access/data gate-pack (data-confidence, reversibility, exposure,
-blast-radius, and evidence-layer novelty). M6 adds the operator surface:
-`upholdr status`, `upholdr categories`, and a static HTML report that renders
-the same replay-derived ladder state plus ledger verification status. M7 adds
-policy-declared gate-pack selection and a `refunds` pack that scores refund amount,
-proving the engine is not tied to the access/data domain. M8 adds the live
-governance bridge (`Governor.govern(...)`) and an SDK-free MCP proxy core that
-maps tool calls to Upholdr actions and only forwards calls when the verdict is
-`executed_auto`.
-
-Reserved for later milestones (see [`docs/ROADMAP.md`](docs/ROADMAP.md)):
-release polish (M9).
+- **Earned autonomy, per category.** Actions climb `report_only → suggest → auto`
+  on clean, logged evidence; novel or high-risk calls escalate even inside an `auto`
+  category (the "auto ceiling"). Reaching `auto` requires *routine* clean evidence —
+  elevated categories can earn `suggest` but never auto-execute.
+- **Deterministic replay.** `ordered action log + policy → decisions + final ladder
+  state`, reproducible run-to-run. The same derivation drives the live path, the
+  CLI, and the report — one source of truth.
+- **Operator overrides with cooldown.** `reject` / `reverse` demote a category and
+  let it re-earn trust over a cooldown instead of locking it forever; overrides are
+  recorded in the ledger and feed the same derived ladder.
+- **Tamper-evident ledger.** A SHA-256 hash chain over a single append sequence,
+  append-only SQLite triggers, and `upholdr verify` — receipts you can check.
+- **Pluggable gate-packs, selected by policy.** `access_data` (reversibility,
+  exposure, blast-radius, data-confidence, evidence-layer novelty) is the default;
+  `pack: refunds` scores refund amount — proof the engine isn't domain-specific.
+- **Operator surface.** `upholdr status` / `upholdr categories`, and a static HTML
+  `upholdr report` showing promotion-readiness, recent decisions, overrides, and
+  ledger-verify status.
+- **Live MCP governance.** `Governor.govern()` routes each call at its earned level;
+  an SDK-free MCP proxy core forwards a tool call *only* when the verdict is
+  `executed_auto`, returning "approval required" for the rest.
 
 ## Quickstart
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev]"          # add the proxy extra with: pip install -e ".[dev,mcp]"
 
-# Evaluate the first sample action against the sample policy; append a ledger row:
+# Evaluate one action against a policy and append a sealed ledger row:
 upholdr evaluate \
   --file examples/access_actions.jsonl \
   --policy examples/policies/access_data.policy.yaml \
   --db ./upholdr.db
 
-# Record operator feedback against a persisted evaluation:
-upholdr override 1 \
-  --kind reject \
-  --operator alice@example.com \
-  --reason "wrong data range" \
-  --db ./upholdr.db
-
-# Replay persisted evaluations + overrides from the ledger:
-upholdr replay \
-  --db ./upholdr.db \
-  --policy examples/policies/access_data.policy.yaml
-
-# Verify the ledger hash chain:
+# Verify the ledger hash chain (exits non-zero on tampering):
 upholdr verify --db ./upholdr.db
 
-# Summarize the ledger and derived category state:
-upholdr status \
-  --db ./upholdr.db \
-  --policy examples/policies/access_data.policy.yaml
-
-upholdr categories \
-  --db ./upholdr.db \
-  --policy examples/policies/access_data.policy.yaml
-
-# Write a static operator report:
-upholdr report \
-  --db ./upholdr.db \
-  --policy examples/policies/access_data.policy.yaml \
-  --out report.html
-
-# Replay a log deterministically and watch one category climb the ladder:
-upholdr replay \
-  examples/ladder_actions.jsonl \
+# Watch one category climb report_only -> suggest -> auto (deterministic):
+upholdr replay examples/ladder_actions.jsonl \
   --policy examples/policies/tiny_ladder.policy.yaml
 
-# Replay the refunds generality proof:
-upholdr replay \
-  examples/refunds/actions.jsonl \
+# Same engine, a different domain — a $9,500 refund escalates even at auto:
+upholdr replay examples/refunds/actions.jsonl \
   --policy examples/refunds/policy.yaml
 
-# Replay the MCP proxy shape:
-upholdr replay \
-  examples/mcp_proxy/actions.jsonl \
-  --policy examples/mcp_proxy/policy.yaml
+# Render the static operator report:
+upholdr report --db ./upholdr.db \
+  --policy examples/policies/access_data.policy.yaml \
+  --out report.html
 
 pytest -q
 ```
 
-A known tool resolves to `reported_only` (a new category starts at the bottom of
-the ladder). An **unknown tool fails closed** to `escalated`. Every evaluation is
-written to the SQLite ledger through `upholdr evaluate`; `upholdr replay`
-derives ladder state in memory from the ordered log and policy.
+A known tool resolves to `reported_only` (a new category starts at the bottom of the
+ladder); an **unknown tool fails closed** to `escalated`. `upholdr evaluate` writes a
+sealed ledger row; `upholdr replay` derives ladder state from the ordered log.
 
 ## The tool descriptor registry
 
-Upholdr judges risk from *declared* metadata about each tool — never by calling
-it. See [`examples/policies/access_data.policy.yaml`](examples/policies/access_data.policy.yaml):
+Upholdr judges risk from *declared* metadata about each tool — never by calling it.
+See [`examples/policies/access_data.policy.yaml`](examples/policies/access_data.policy.yaml):
 
 ```yaml
 tools:
@@ -137,23 +101,12 @@ tools:
 ```
 
 `data_class` is **declared by you, not detected** — mislabeling it is a governance
-gap you own. An unregistered tool is treated as worst-case and fails closed.
-
-Policies may also select a domain gate-pack. If omitted, Upholdr uses
-`access_data`; the refunds recipe uses `pack: refunds`:
-
-```yaml
-pack: refunds
-```
-
-For MCP proxy work, the SDK dependency is optional:
-
-```bash
-pip install "upholdr[mcp]"
-```
+gap you own. An unregistered tool is treated as worst-case and fails closed. A policy
+may select a domain gate-pack with `pack:` (default `access_data`; the refunds recipe
+uses `pack: refunds`). The MCP proxy SDK is an optional extra: `pip install "upholdr[mcp]"`.
 
 ## License & security
 
 Apache-2.0 ([`LICENSE`](LICENSE)). Security policy: [`SECURITY.md`](SECURITY.md).
-Threat model (the ledger is tamper-*evident*, not tamper-*proof*):
+The ledger is tamper-*evident*, not tamper-*proof* — see the threat model in
 [`docs/threat-model.md`](docs/threat-model.md).

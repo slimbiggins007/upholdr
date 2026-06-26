@@ -19,4 +19,4 @@ See ``docs/ROADMAP.md`` for what is deliberately reserved for later milestones
 (release polish).
 """
 
-__version__ = "0.0.1"
+__version__ = "0.1.0"

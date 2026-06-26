@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented here.
 
-## [0.0.1] — M1 + M2 + M3 + M4 + M5 + M6 + M7 + M8 (unreleased)
+## [0.1.0] — 2026-06-25
+
+First public release (milestones M1–M9).
 
 ### Added
 - Project skeleton, packaging (`pyproject.toml`, src layout), CI, Apache-2.0 license.
@@ -59,5 +61,6 @@ All notable changes to this project are documented here.
 - `examples/mcp_proxy/` recipe demonstrating the MCP proxy shape without adding
   connectors to core.
 
-### Reserved for later milestones (see `docs/ROADMAP.md`)
-- Packaging, release provenance, and docs polish (M9).
+- M9 release engineering: PyPI Trusted Publishing + build-provenance workflow
+  (`.github/workflows/release.yml`), packaging classifiers, version `0.1.0`,
+  `docs/RELEASING.md`, and publish-ready README / SECURITY docs.
