@@ -3,8 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security issues **privately** — via GitHub's private vulnerability
-reporting (the repository **Security** tab → "Report a vulnerability") or by email
-to **<add a security contact before publishing>**. Please do not open public issues
+reporting (the repository **Security** tab → "Report a vulnerability"). Please do not open public issues
 for security reports.
 
 ## What Upholdr's audit trail does and does not guarantee
